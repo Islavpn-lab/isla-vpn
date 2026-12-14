@@ -70,13 +70,11 @@ jobs:
       - name: Install and verify the VPN service
         run: |
           $installer = Start-Process -FilePath .\dist\Isla-win-x64.exe -ArgumentList '/S' -Wait -PassThru
+          Start-Sleep -Seconds 5
           $service = Get-Service -Name Isla -ErrorAction SilentlyContinue
           if ($installer.ExitCode -ne 0 -or -not $service -or $service.Status -ne 'Running') {
             Write-Host "Installer exit code: $($installer.ExitCode)"
             sc.exe qc Isla
-            sc.exe queryex Isla
-            sc.exe start Isla
-            Start-Sleep -Seconds 5
             sc.exe queryex Isla
             Write-Host 'Recent application failures for the Isla service:'
             Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-5) } -ErrorAction SilentlyContinue |
