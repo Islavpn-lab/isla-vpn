@@ -77,7 +77,6 @@ jobs:
           mkdir -p dist/apk dist/aab
           common=(
             -c Release -r android-arm64
-            -p:ApplicationDisplayVersion=0.1.5
             -p:AndroidSigningKeyStore="$RUNNER_TEMP/isla-android-release.p12"
             -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS"
             -p:AndroidSigningKeyPass="$ANDROID_KEY_PASSWORD"

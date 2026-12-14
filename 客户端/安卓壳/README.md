@@ -7,7 +7,7 @@ On Android, the official `VpnHood.Core.Client.VpnServices.Host.Android` package 
 - Application id: `com.isla.vpn.android.web`
 - Minimum Android: 7.0 / API 24
 - Persisted storage folder: `Isla` — do not rename after the first public APK.
-- `ApplicationVersion` is Android's monotonically increasing `versionCode`; raise it on every release alongside the display version. The first production Android release is `0.1.5` / `105`, aligned with the Windows tag.
+- `ApplicationVersion` is Android's monotonically increasing `versionCode`; raise it on every release alongside the display version. The current production Android release is `0.1.6` / `106`, aligned with the Windows tag.
 - Before any build, regenerate the shared page archives with `../win壳/publish/Build-IslaAssets.ps1`. The APK embeds those files as `assets/ui.zip` and `assets/web-root.zip`.
 - `build.ps1` runs that shared resource build and creates a Debug APK. It refuses an unsigned Release build until external signing inputs are deliberately configured.
 - GitHub Actions runs the same Debug build in a clean Ubuntu environment and uploads the resulting APK(s) as an `Isla-android-debug-*` workflow artifact. Tag `v<Version>` runs `Android signed release`, which produces an arm64 APK and AAB, verifies the APK, and attaches both plus a SHA-256 file to the GitHub Release. Its signing key is held only in GitHub Actions secrets.
