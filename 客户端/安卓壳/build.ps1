@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $androidRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $windowsRoot = Join-Path (Split-Path -Parent $androidRoot) 'win壳'
 
-# This is the common source of stamped ui.zip and web-root.zip for both desktop and Android.
+# This is the common source of validated standard ZIP assets for both desktop and Android.
 & (Join-Path (Join-Path $windowsRoot 'publish') 'Build-IslaAssets.ps1')
 
 $project = Join-Path $androidRoot 'Isla.Android.csproj'

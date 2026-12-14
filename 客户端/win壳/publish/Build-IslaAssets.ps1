@@ -10,18 +10,17 @@ $assetsOut = Join-Path $winRoot "assets"
 $themeManifest = Join-Path $winRoot "assets-source/themes/isla/manifest.json"
 $work = Join-Path ([IO.Path]::GetTempPath()) ("isla-assets-" + [Guid]::NewGuid())
 
-function Write-StampedZip([string]$source, [string]$destination) {
-    $raw = "$destination.raw.zip"
-    Remove-Item $raw -Force -ErrorAction SilentlyContinue
-    [IO.Compression.ZipFile]::CreateFromDirectory($source, $raw, [IO.Compression.CompressionLevel]::Optimal, $false)
-    $header = [Text.Encoding]::ASCII.GetBytes(("VHSTAMP:{0:X16}`n" -f [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()))
-    $output = [IO.File]::Open($destination, [IO.FileMode]::Create, [IO.FileAccess]::Write)
+function Write-StandardZip([string]$source, [string]$destination) {
+    Remove-Item $destination -Force -ErrorAction SilentlyContinue
+    [IO.Compression.ZipFile]::CreateFromDirectory($source, $destination, [IO.Compression.CompressionLevel]::Optimal, $false)
+
+    # VpnHood opens these assets through .NET ZipArchive, which requires a conventional ZIP
+    # starting at byte zero. Opening it here rejects a malformed archive before it reaches users.
+    $archive = [IO.Compression.ZipFile]::OpenRead($destination)
     try {
-        $output.Write($header, 0, $header.Length)
-        $input = [IO.File]::OpenRead($raw)
-        try { $input.CopyTo($output) } finally { $input.Dispose() }
+        if ($archive.Entries.Count -eq 0) { throw "Archive is empty: $destination" }
     }
-    finally { $output.Dispose(); Remove-Item $raw -Force -ErrorAction SilentlyContinue }
+    finally { $archive.Dispose() }
 }
 
 try {
@@ -34,8 +33,8 @@ try {
     Get-ChildItem $frontend -File | Where-Object { $_.Extension -in ".html", ".css", ".js" } |
         Copy-Item -Destination $webStage -Force
     Copy-Item (Join-Path $frontend 'legal/*') (Join-Path $webStage 'legal') -Recurse -Force
-    Write-StampedZip $uiStage (Join-Path $assetsOut "ui.zip")
-    Write-StampedZip $webStage (Join-Path $assetsOut "web-root.zip")
+    Write-StandardZip $uiStage (Join-Path $assetsOut "ui.zip")
+    Write-StandardZip $webStage (Join-Path $assetsOut "web-root.zip")
 }
 finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue

@@ -13,7 +13,7 @@
            Text="Android Version ($(Version)) must match ../win壳/Isla.csproj ($(IslaWindowsVersion))." />
   </Target>
 
-  <!-- Build-IslaAssets.ps1 is the sole source of these stamped archives. This target only verifies their presence. -->
+  <!-- Build-IslaAssets.ps1 is the sole source of these validated standard ZIP archives. This target only verifies their presence. -->
   <Target Name="CheckIslaAndroidWebAssets" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(IslaUiZip)')" Text="Missing ../win壳/assets/ui.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
     <Error Condition="!Exists('$(IslaWebRootZip)')" Text="Missing ../win壳/assets/web-root.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
