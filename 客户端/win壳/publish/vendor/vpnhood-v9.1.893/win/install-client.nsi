@@ -116,6 +116,7 @@ Var JunctionError
 Var SetupMutex
 Var AutoUpdateChoice
 Var CloseExtraArgs
+Var ServiceStartRetries
 
 ; One setup at a time - the app's updater runs one silently, a person one by hand: beside another, each would close
 ; what the other runs and write over its files. A silent one waits for the other; a person is asked to. A setup that
@@ -445,12 +446,29 @@ Section "Install"
 		SetErrorLevel 4
 		Abort
 	${EndIf}
-	; through the service manager: the app's own start waits for a setup that holds the mutex, as this one does
+	; Through the service manager: the app's own start waits for this setup's mutex. A completed setup
+	; without a running service leaves a broken install whose first visible symptom is an unusable window,
+	; so wait for the service and fail the installer with its diagnostic instead of pretending success.
+	DetailPrint "Starting the ${INSTANCE_NAME} service..."
 	nsExec::ExecToLog '"$SYSDIR\sc.exe" start "${INSTANCE_NAME}"'
 	Pop $0
-	${If} $0 != 0
-		DetailPrint "The service did not start (exit $0); the window starts it when opened."
+	StrCpy $ServiceStartRetries 0
+	service_wait:
+	nsExec::ExecToLog '"$SYSDIR\cmd.exe" /C "\"$SYSDIR\sc.exe\" query \"${INSTANCE_NAME}\" | \"$SYSDIR\find.exe\" \"RUNNING\" >nul"'
+	Pop $1
+	${If} $1 == 0
+		Goto service_started
 	${EndIf}
+	IntOp $ServiceStartRetries $ServiceStartRetries + 1
+	${If} $ServiceStartRetries < 15
+		Sleep 1000
+		Goto service_wait
+	${EndIf}
+	MessageBox MB_ICONSTOP "${PRODUCT_NAME} installed its files but its VPN service did not start (service start exit $0). Setup cannot continue. Open the installer details for the Windows service error." /SD IDOK
+	SetErrorLevel 6
+	Abort
+	service_started:
+	DetailPrint "The ${INSTANCE_NAME} service is running."
 
 	; the updater's task, as the choice says
 	InitPluginsDir

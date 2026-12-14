@@ -56,18 +56,24 @@ jobs:
           ./publish/Build-IslaAssets.ps1
           dotnet build Isla.csproj --configuration Release --runtime win-x64
 
-      # Dispatch runs and tag runs make the actual installer. Bootstrap-Windows.ps1 is for a
-      # developer machine and is intentionally not used here: hosted runners use Chocolatey.
+      # Every CI run packages and silently installs the client, then verifies its Windows service.
+      # This prevents publishing an installer whose UI opens before its VPN engine is running.
       - name: Install NSIS
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
         working-directory: .
         run: choco install nsis -y --no-progress
 
       - name: Build Windows installer and update feed
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
         env:
           REPOSITORY_URL: https://github.com/${{ github.repository }}
         run: ./build.ps1 -Stage all -RepoUrl "$env:REPOSITORY_URL"
+
+      - name: Install and verify the VPN service
+        run: |
+          Start-Process -FilePath .\dist\Isla-win-x64.exe -ArgumentList '/S' -Wait
+          $service = Get-Service -Name Isla -ErrorAction Stop
+          if ($service.Status -ne 'Running') {
+            throw "Isla service state after installation: $($service.Status)."
+          }
 
       - name: Upload installer artifacts
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
