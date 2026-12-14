@@ -7,7 +7,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $winRoot = Split-Path $PSScriptRoot -Parent
 $frontend = Join-Path (Split-Path $winRoot -Parent) "前端"
 $assetsOut = Join-Path $winRoot "assets"
-$themeManifest = Join-Path $winRoot "assets-source\themes\isla\manifest.json"
+$themeManifest = Join-Path $winRoot "assets-source/themes/isla/manifest.json"
 $work = Join-Path ([IO.Path]::GetTempPath()) ("isla-assets-" + [Guid]::NewGuid())
 
 function Write-StampedZip([string]$source, [string]$destination) {
@@ -27,13 +27,13 @@ function Write-StampedZip([string]$source, [string]$destination) {
 try {
     $uiStage = Join-Path $work "ui"
     $webStage = Join-Path $work "web"
-    New-Item -ItemType Directory -Force -Path "$uiStage\assets", "$uiStage\themes\isla", "$uiStage\content", "$webStage\legal", $assetsOut | Out-Null
-    Copy-Item (Join-Path $frontend "assets\*") "$uiStage\assets" -Recurse -Force
-    Copy-Item $themeManifest "$uiStage\themes\isla\manifest.json" -Force
-    Copy-Item (Join-Path $winRoot "assets-source\content\*") "$uiStage\content" -Recurse -Force
+    New-Item -ItemType Directory -Force -Path (Join-Path $uiStage 'assets'), (Join-Path $uiStage 'themes/isla'), (Join-Path $uiStage 'content'), (Join-Path $webStage 'legal'), $assetsOut | Out-Null
+    Copy-Item (Join-Path $frontend 'assets/*') (Join-Path $uiStage 'assets') -Recurse -Force
+    Copy-Item $themeManifest (Join-Path $uiStage 'themes/isla/manifest.json') -Force
+    Copy-Item (Join-Path $winRoot 'assets-source/content/*') (Join-Path $uiStage 'content') -Recurse -Force
     Get-ChildItem $frontend -File | Where-Object { $_.Extension -in ".html", ".css", ".js" } |
         Copy-Item -Destination $webStage -Force
-    Copy-Item (Join-Path $frontend "legal\*") "$webStage\legal" -Recurse -Force
+    Copy-Item (Join-Path $frontend 'legal/*') (Join-Path $webStage 'legal') -Recurse -Force
     Write-StampedZip $uiStage (Join-Path $assetsOut "ui.zip")
     Write-StampedZip $webStage (Join-Path $assetsOut "web-root.zip")
 }

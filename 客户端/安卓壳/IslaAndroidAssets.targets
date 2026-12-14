@@ -1,8 +1,8 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <IslaWindowsRoot>$(MSBuildThisFileDirectory)..\win壳\</IslaWindowsRoot>
-    <IslaUiZip>$(IslaWindowsRoot)assets\ui.zip</IslaUiZip>
-    <IslaWebRootZip>$(IslaWindowsRoot)assets\web-root.zip</IslaWebRootZip>
+    <IslaWindowsRoot>$(MSBuildThisFileDirectory)../win壳/</IslaWindowsRoot>
+    <IslaUiZip>$(IslaWindowsRoot)assets/ui.zip</IslaUiZip>
+    <IslaWebRootZip>$(IslaWindowsRoot)assets/web-root.zip</IslaWebRootZip>
   </PropertyGroup>
 
   <Target Name="CheckIslaAndroidVersion" BeforeTargets="BeforeBuild">
