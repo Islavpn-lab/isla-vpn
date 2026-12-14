@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="37" />
-  <uses-permission android:name="android.permission.INTERNET" />
-  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-  <!-- VpnHood's Android host package contributes its VPN service during manifest merge. -->
-  <application
-      android:label="Isla"
-      android:icon="@mipmap/isla_icon"
-      android:theme="@style/Theme.Isla"
-      android:allowBackup="false"
-      android:usesCleartextTraffic="false"
-      android:networkSecurityConfig="@xml/network_security_config"
-      android:enableOnBackInvokedCallback="true" />
+  <!-- Follow VpnHood's Android head: the SDK target comes from the TFM; App and the official
+       Android host package contribute the application, launcher, VPN service and permissions. -->
+  <application android:enableOnBackInvokedCallback="true" />
 </manifest>
