@@ -21,16 +21,17 @@ cd 客户端/前端 && python3 -m http.server 8899 --bind 127.0.0.1
 |---|---|
 | `index.html` | 界面结构，主页 + 四个页面 |
 | `styles.css` | 全部样式，色值集中在 `:root`，取自 `视觉/色卡-样张-v3.png` |
-| `globe.js` | 点阵地球，用 **cobe**（WebGL，海岸线点阵）。球体大到只露地平线弧；**不可拖动**：选节点转到哪、未连接自动旋转 |
-| `app.js` | 状态机、计时、节点切换；数据全是假的 |
-| `assets/vendor/` | cobe + phenomenon（点阵地球），全部本地化 |
+| `globe.js` | 自研 WebGL 着色器 + 256×128 陆地掩膜；球体只露地平线弧；不可拖动，选节点转到哪 |
+| `app.js` | 状态机、节点切换、官方 API 接线；没有 API 时用演示数据 |
+| `api.js` | 官方本地 API 客户端（同源 `/api`，Bearer 令牌，每秒轮询） |
+| `assets/vendor/` | 旧的 cobe/phenomenon 残留，已不使用 |
 | `assets/fonts/` | Montserrat 400/600/700 |
 
-主页是**地平线式地球铺底、卡片悬浮**：球体大到只露一条地平线弧，下面全是球面点阵；左列状态 / 今日流量 / 速度，右列虚拟位置 / 模式，连接按钮压在最底正中。
+主页是**地平线式地球铺底、卡片悬浮**：球体大到只露一条地平线弧，陆地按掩膜填色；左列状态 / 本次流量 / 速度，右列虚拟位置 / 模式，连接按钮压在最底正中。
 
 卡片用 `rgba(16,17,26,.62)` + 背景模糊，所以球面会从卡片后面透出来。
 
-交互只有一处：选节点 → 地球转过去，节点光点固定在连接按钮正上方；未连接时地球自己慢慢转，光点隐藏。
+交互：位置弹层选节点 → 地球转过去；连接/断开、协议、语言、模式、接入码、检查更新都走官方本地 API；没有官方 API 的本地预览用演示数据。
 
 ## 颜色（融合版 v3）
 
@@ -51,19 +52,27 @@ v1 的中性底 + v2 的紫，取两张色卡 accent 的中点当唯一高亮。
 
 旧的整屏紫还留着，`?theme=purple` 可以随时对比。
 
-## 接后端时只动 `app.js`
+## 接官方本地 API
 
-界面要的数据就这几样，Codex 那边给到这些就够：
+页面和 API 同源，`api.js` 是唯一请求层：
 
-| 用途 | 字段 |
+| 用途 | 官方接口 |
 |---|---|
-| 状态 | `phase`：idle / connecting / connected |
-| 节点 | `name`、`city`、`country`、`latency`、`load` |
-| 会话 | `ip`、`connectedAt`、`durationSeconds` |
-| 流量 | `downBytes`、`upBytes`、`speedDown`、`speedUp`、`dailyGb`、`monthlyGb`、`quotaGb` |
-| 设置 | `autoConnect`、`autoReconnect`、`cloak`、`protocol`、`splitMode`、`dns` |
-| 账户 | `plan`、`expiresAt`、`devicesUsed`、`devicesMax`、`accessKeyMasked` |
+| 状态（每秒轮询） | `GET /api/app/state` |
+| 设置、节点、应用信息 | `GET /api/app/info` |
+| 连接 / 断开 | `POST /api/app/connect?vpnProfileId=…&serverLocation=…&planId=Normal`、`POST /api/app/disconnect` |
+| 协议、语言、模式、开关 | `PUT /api/app/user-settings` |
+| 接入码 | `PUT /api/vpn-profiles/access-keys?accessKey=…`（key 不落浏览器存储） |
+| 检查更新 / 开始更新 | `POST /api/app/version-check`、`POST /api/app/start-update` |
+| 诊断日志 | `GET /api/app/log.txt` |
 
-现在 `app.js` 里的 `state` 就是这份数据的替身，接真接口时把 `connect()`、`startClock()` 换成 API 调用和轮询即可。
+映射：
 
-地球要的数据只有一份：节点的经纬度（`nodes[].lon / lat`）。加地区就是往 `nodes` 里加一行，再把 `ready` 改成 `true`。
+- 连接状态 `connectionState` → `connected` / `connecting` / `idle`；时长按 `sessionInfo.createdTime` 算。
+- 节点来自当前 key 的 `locationInfos`；自动位置是 `*/*`；没有延迟数据。
+- “协议”显示 `channelProtocol`；“本次流量”用 `sessionStatus.sessionTraffic`；速度用 `sessionStatus.speed`。
+- 首页“模式”走官方分流：全局=关闭分流，规则=排除本机所在国，直连=仅包含列表为空。
+- 套餐/设备用量来自 `sessionInfo.accessInfo`，连接后才有。
+- 未接：首次启动的隐私同意页（`descriptor.isLicenseAgreementRequired` 目前为 true）。
+
+本地预览：`?demo=connected`、`?view=settings|account|about|support`。

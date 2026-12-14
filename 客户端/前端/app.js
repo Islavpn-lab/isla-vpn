@@ -28,7 +28,16 @@ const EN = {
   '添加配置后显示套餐与用量': 'Plan and usage appear after you add a configuration',
   '接入码无效：应以 vh: 开头，且长度不少于 12 位。': 'Invalid key: it must start with vh: and be at least 12 characters.',
   '本月已用 12.4 GB': '12.4 GB used this month',
-  '新加坡': 'Singapore', '美国': 'United States', '东京': 'Tokyo', '伦敦': 'London'
+  '新加坡': 'Singapore', '美国': 'United States', '东京': 'Tokyo', '伦敦': 'London',
+  '日本': 'Japan', '英国': 'United Kingdom', '加拿大': 'Canada', '澳大利亚': 'Australia',
+  '德国': 'Germany', '法国': 'France', '荷兰': 'Netherlands', '韩国': 'South Korea',
+  '香港': 'Hong Kong', '台湾': 'Taiwan', '印度': 'India', '巴西': 'Brazil',
+  '意大利': 'Italy', '西班牙': 'Spain', '俄罗斯': 'Russia', '土耳其': 'Turkey',
+  '阿联酋': 'United Arab Emirates', '马来西亚': 'Malaysia', '泰国': 'Thailand',
+  '越南': 'Vietnam', '菲律宾': 'Philippines', '印度尼西亚': 'Indonesia',
+  '本次流量': 'This session', '免费': 'Free', '自动选择': 'Automatic',
+  '连接后显示用量': 'Usage appears after connecting', '本次已用': 'Used this session',
+  '本机': 'This device', '检查更新失败': 'Update check failed'
 };
 let LANG = '中文简体';
 const t = zh => (LANG === '英语' ? (EN[zh] || zh) : zh);
@@ -91,20 +100,23 @@ if (location.search.includes('dbg')) {
   const state = {
     phase: 'idle',            // idle | connecting | connected
     seconds: 0,
-    ip: '206.189.91.251',
-    down: 2.0,                // GB 今日累计
-    up: 537,                  // MB 今日累计
-    speed: 0,
-    lines: [{ key: 'main', label: '首选', proto: 'UDP' }, { key: 'backup', label: '备选', proto: 'TCP' }],
-    line: 'main',
-    auto: false,
+    ip: null,
+    down: 0,                  // GB，本次会话
+    up: 0,                    // MB，本次会话
+    speed: 0,                 // Mbps
+    protocol: 'UDP',          // TCP | UDP | QUIC
     nodes: [
-      { id: 'sg', flag: '🇸🇬', name: '新加坡', sub: 'Singapore', lon: 103.8, lat: 1.35, ready: true, latency: 42 },
-      { id: 'us', flag: '🇺🇸', name: '美国', sub: 'United States', lon: -122.4, lat: 37.8, ready: true, latency: 168 },
-      { id: 'jp', flag: '🇯🇵', name: '东京', sub: 'Tokyo', lon: 139.7, lat: 35.7, ready: false },
-      { id: 'uk', flag: '🇬🇧', name: '伦敦', sub: 'London', lon: -0.12, lat: 51.5, ready: false }
+      { id: '*/*', flag: '⚡', name: '最快', sub: '', countryName: '', region: '', ready: true, auto: true },
+      { id: 'sg', flag: '🇸🇬', name: '新加坡', sub: 'Singapore', countryName: 'Singapore', region: 'Singapore', lon: 103.8, lat: 1.35, ready: true },
+      { id: 'us', flag: '🇺🇸', name: '美国', sub: 'United States', countryName: 'United States', region: '', lon: -122.4, lat: 37.8, ready: true },
+      { id: 'jp', flag: '🇯🇵', name: '日本', sub: 'Japan · Tokyo', countryName: 'Japan', region: 'Tokyo', lon: 139.7, lat: 35.7, ready: false },
+      { id: 'uk', flag: '🇬🇧', name: '英国', sub: 'United Kingdom · London', countryName: 'United Kingdom', region: 'London', lon: -0.12, lat: 51.5, ready: false }
     ],
-    node: 0
+    node: 1,
+    profile: null, profileId: null, profiles: [],
+    settings: null, descriptor: null,
+    session: null, sessionStatus: null, splitState: null, updater: null,
+    sessionKey: null
   };
 
   const els = {
@@ -112,12 +124,13 @@ if (location.search.includes('dbg')) {
     connect: $('#connect'), connectLabel: $('#connect-label'),
     state: $('#state'), stateText: $('#state-text'),
     ip: $('#ip'), duration: $('#duration'), speed: $('#speed'), today: $('#today'), metaDuration: $('#meta-duration'),
+    protocol: $('#protocol'), metaProtocol: $('#meta-protocol'),
     chart: $('#chart'), meter: $('#meter'), down: $('#down'), up: $('#up'),
     locBtn: $('#loc-btn'), locFlag: $('#loc-flag'), locName: $('#loc-name'), locSub: $('#loc-sub'),
     pop: $('#loc-pop'), globe: $('#globe'), marker: $('#marker')
   };
 
-  /* ---------- 今日流量柱状图 ---------- */
+  /* ---------- 本次流量柱状图 ---------- */
   const shape = [.10,.07,.06,.09,.18,.26,.21,.16,.24,.32,.27,.38,.33,.44,.37,.48,.41,.55,.47,.60,.52,.72,.92,.78];
   const bars = (els.chart ? shape.map((v, i) => {
     const el = document.createElement('i');
@@ -144,6 +157,8 @@ if (location.search.includes('dbg')) {
     els.stateText.title = stError || '';
     els.duration.textContent = phase === 'connected' ? hms(state.seconds) : '--:--:--';
     if (els.metaDuration) els.metaDuration.textContent = els.duration.textContent;
+    if (els.protocol) els.protocol.textContent = state.protocol || '—';
+    if (els.metaProtocol) els.metaProtocol.textContent = state.protocol || '—';
     els.speed.textContent = state.speed.toFixed(1);
     els.meter.style.width = Math.min(100, state.speed) + '%';
     els.today.textContent = state.down.toFixed(1);
@@ -155,12 +170,8 @@ if (location.search.includes('dbg')) {
   let timer = null;
   function startClock() {
     stopClock();
-    // With the daemon online, traffic and speed are engine measurements.  Only
-    // bridge the tiny gap between one-second SSE updates; never fabricate them.
-    if (live) {
-      timer = setInterval(() => { state.seconds++; render(); }, 1000);
-      return;
-    }
+    // 官方 API 每秒轮询，时长按 sessionInfo.createdTime 算；这里只给演示数据计时。
+    if (live) return;
     timer = setInterval(() => {
       state.seconds++;
       const base = 46 + Math.sin(state.seconds / 9) * 12;
@@ -181,117 +192,325 @@ if (location.search.includes('dbg')) {
   let stError = '';
 
   const bootGlobe = () => {
-    const n0 = state.nodes[state.node];
-    globe = createGlobe(els.globe, { lon: n0.lon, lat: n0.lat, markerEl: els.marker });
+    const n0 = state.nodes[state.node] || state.nodes[0];
+    if (!n0 || !els.globe) return;
+    globe = createGlobe(els.globe, { lon: n0.lon ?? 0, lat: n0.lat ?? 0, markerEl: els.marker });
     if (state.phase === 'connected') globe.setActive(true);
     window.__globe = globe;
   };
   if (document.readyState === 'complete') requestAnimationFrame(() => requestAnimationFrame(bootGlobe));
   else window.addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(bootGlobe)));
 
-  function linesFor(node) {
-    return node?.lines?.length ? node.lines : state.lines;
+  const COUNTRY_NAMES = {
+    SG: '新加坡', US: '美国', JP: '日本', GB: '英国', CA: '加拿大', AU: '澳大利亚',
+    DE: '德国', FR: '法国', NL: '荷兰', KR: '韩国', HK: '香港', TW: '台湾',
+    IN: '印度', BR: '巴西', IT: '意大利', ES: '西班牙', RU: '俄罗斯', TR: '土耳其',
+    AE: '阿联酋', MY: '马来西亚', TH: '泰国', VN: '越南', PH: '菲律宾', ID: '印度尼西亚'
+  };
+  const COUNTRY_COORDS = {
+    SG: [103.8, 1.35], US: [-98.5, 39.8], JP: [139.7, 35.7], GB: [-0.12, 51.5],
+    CA: [-106.3, 56.1], AU: [133.8, -25.3], DE: [10.4, 51.2], FR: [2.2, 46.2],
+    NL: [5.3, 52.1], KR: [127.8, 36.5], HK: [114.2, 22.3], TW: [121.0, 23.7],
+    IN: [78.0, 20.6], BR: [-51.9, -14.2], IT: [12.6, 41.9], ES: [-3.7, 40.4],
+    RU: [90.0, 61.5], TR: [35.2, 39.0], AE: [54.0, 24.0], MY: [101.9, 4.2],
+    TH: [101.0, 15.9], VN: [108.3, 14.1], PH: [121.8, 12.9], ID: [113.9, -0.8]
+  };
+  const countryFlag = code => {
+    if (!code || code === '*' || code.length !== 2) return '🌐';
+    return String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+  };
+
+  function buildNodes(locations) {
+    if (!Array.isArray(locations)) return [];
+    const nodes = locations.map(l => {
+      const auto = Boolean(l.isAuto) || l.countryCode === '*';
+      const o = l.options || {};
+      const coords = COUNTRY_COORDS[l.countryCode];
+      const region = !auto && l.regionName && l.regionName !== '*' ? l.regionName : '';
+      const countryName = l.countryName || l.countryCode || '';
+      return {
+        id: l.serverLocation,
+        flag: auto ? '⚡' : countryFlag(l.countryCode),
+        name: auto ? '最快' : (COUNTRY_NAMES[l.countryCode] || countryName || l.countryCode),
+        sub: auto ? '' : [countryName, region && region !== countryName ? region : ''].filter(Boolean).join(' · '),
+        countryName, region, auto,
+        ready: o.normal !== null && o.normal !== undefined,
+        lon: coords ? coords[0] : null,
+        lat: coords ? coords[1] : null
+      };
+    });
+    nodes.sort((a, b) => Number(b.auto) - Number(a.auto));
+    return nodes;
   }
 
-  function selectNode(i, line, connectNow = false) {
+  function selectNode(i, connectNow = false) {
     const n = state.nodes[i];
     if (!n || !n.ready) return;
     state.node = i;
-    if (line) state.line = line;
     updateLocLabel();
     renderPopover();
-    if (globe) { globe.marker = [n.lon, n.lat]; globe.rotateTo(n.lon, n.lat); }
-    if (live && connectNow) api.connect(n.id, state.line);
+    if (globe && n.lon !== null && n.lat !== null) { globe.marker = [n.lon, n.lat]; globe.rotateTo(n.lon, n.lat); }
+    if (live && connectNow) {
+      api.connect({ vpnProfileId: state.profileId, serverLocation: n.id, planId: 'Normal' })
+        .catch(e => { stError = e.message; render(); });
+    }
   }
 
   function updateLocLabel() {
-    const n = state.nodes[state.node];
-    if (!n) return;
-    const ln = linesFor(n).find(l => l.key === state.line);
+    if (!state.nodes.length) {
+      els.locFlag.textContent = '';
+      els.locName.textContent = t('未开通');
+      els.locSub.textContent = '';
+      return;
+    }
+    const n = state.nodes[state.node] || state.nodes[0];
     els.locFlag.textContent = n.flag;
     els.locName.textContent = t(n.name);
-    const line = ln ? (LANG === '英语' ? t(ln.label) + ' line' : t(ln.label) + '线路') : '';
-    els.locSub.textContent = [n.sub, line].filter(Boolean).join(' · ');
+    els.locSub.textContent = n.auto ? t('自动选择') : (n.sub || '');
   }
 
   function renderPopover() {
-    const best = state.nodes.filter(n => n.ready).sort((a, b) => a.latency - b.latency)[0];
-    const cells = [{ auto: true, best }];
-    state.nodes.forEach((n, i) => {
-      if (!n.ready) { cells.push({ i, n, line: null }); return; }
-      linesFor(n).forEach(l => cells.push({ i, n, line: l }));
-    });
-    els.pop.innerHTML = cells.map(c => {
-      if (c.auto) {
-        return `<button class="loc-cell auto ${state.auto ? 'on' : ''}" data-auto="1">
-          <span class="bolt">⚡</span><b>${t('最快')}</b><em>（${LANG === '英语' ? 'recommended' : '推荐'}）</em></button>`;
+    if (!state.nodes.length) { els.pop.innerHTML = ''; return; }
+    els.pop.innerHTML = state.nodes.map((n, i) => {
+      if (!n.ready) {
+        return `<div class="loc-cell off" aria-disabled="true"><span>${n.flag}</span><b>${t(n.name)}</b><em>${t('即将上线')}</em></div>`;
       }
-      const { n, i, line } = c;
-      if (!line) return `<div class="loc-cell off" aria-disabled="true"><span>${n.flag}</span><b>${n.name}</b><em>${t('即将上线')}</em></div>`;
-      const on = !state.auto && i === state.node && line.key === state.line;
-      return `<button class="loc-cell ${on ? 'on' : ''}" data-i="${i}" data-line="${line.key}">
-        <span>${n.flag}</span><b>${t(n.name)}</b><em>（${t(line.label)}）</em></button>`;
+      const on = i === state.node;
+      const flag = n.auto ? '<span class="bolt">⚡</span>' : `<span>${n.flag}</span>`;
+      const extra = n.auto ? t('自动选择') : (n.region && n.region !== n.countryName ? n.region : '');
+      return `<button class="loc-cell ${n.auto ? 'auto ' : ''}${on ? 'on' : ''}" data-i="${i}">
+        ${flag}<b>${t(n.name)}</b><em>${extra ? '（' + extra + '）' : ''}</em></button>`;
     }).join('');
   }
 
   /* ---------- 连接 / 断开 ---------- */
-  /* ---------- 本地守护进程（后端起来后自动接管） ---------- */
+  /* ---------- 官方本地 API（VpnHood 9.1.893） ---------- */
   let live = false;
-  let sse = null;
-  function applyStatus(st) {
+  let apiBroken = false;
+  let lastConfigTime = null;
+  let lastTraffic = null;
+  let trafficHistory = [];
+
+  function phaseOf(cs) {
+    if (cs === 'Connected' || cs === 'Unstable') return 'connected';
+    if (['Initializing', 'WaitingForVpnPermission', 'Waiting', 'WaitingForAd', 'Diagnosing',
+         'ValidatingProxies', 'FindingReachableServer', 'FindingBestServer', 'Connecting'].includes(cs)) return 'connecting';
+    return 'idle';
+  }
+
+  function pushTraffic(received, sent, sessionKey) {
+    if (sessionKey !== state.sessionKey) {
+      state.sessionKey = sessionKey;
+      lastTraffic = null;
+      trafficHistory = [];
+      bars.forEach(b => { b.style.height = '8%'; b.classList.remove('hi'); });
+    }
+    const total = received + sent;
+    if (lastTraffic === null || total < lastTraffic) { lastTraffic = total; return; }
+    const delta = total - lastTraffic;
+    lastTraffic = total;
+    trafficHistory.push(delta);
+    if (trafficHistory.length > bars.length) trafficHistory.shift();
+    const max = Math.max(...trafficHistory, 1);
+    bars.forEach((bar, i) => {
+      const v = trafficHistory[i] || 0;
+      bar.style.height = Math.max(6, Math.round(v / max * 100)) + '%';
+      bar.classList.toggle('hi', v > 0 && i >= trafficHistory.length - 2);
+    });
+  }
+
+  function applyModeUi(split) {
+    if (!split) return;
+    const seg = document.querySelector('[data-mode-seg]');
+    if (!seg) return;
+    const anySplit = split.isCountrySplit || split.isAppSplit || split.isDomainSplit ||
+      split.isIpViaAppSplit || split.isIpViaDeviceSplit || split.isLocalNetworkSplit;
+    let mode = 'global';
+    if (split.isEnabled && anySplit) {
+      mode = 'rules';
+      if (split.isCountrySplit && split.countryMode === 'IncludeList' && !(split.countries || []).length &&
+          !split.isAppSplit && !split.isDomainSplit && !split.isIpViaAppSplit && !split.isIpViaDeviceSplit && !split.isLocalNetworkSplit)
+        mode = 'direct';
+    }
+    seg.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function applySettingsUi(info) {
+    const s = info.userSettings || {};
+    const proto = String(s.channelProtocol || 'Tcp').toLowerCase();
+    const protoSeg = document.querySelector('[data-protocol-seg]');
+    if (protoSeg) protoSeg.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.protocol === proto;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('.switch[data-setting]').forEach(sw => {
+      const on = Boolean(s[sw.dataset.setting]);
+      sw.classList.toggle('on', on);
+      sw.setAttribute('aria-checked', String(on));
+    });
+    const d = info.descriptor || {};
+    const quicBtn = document.querySelector('[data-protocol="quic"]');
+    if (quicBtn) quicBtn.disabled = !d.isQuicSupported;
+    const alwaysOn = document.querySelector('.switch[data-setting="alwaysOn"]');
+    if (alwaysOn) alwaysOn.disabled = !(d.alwaysOnSupport && d.alwaysOnSupport !== 'None');
+    const tracker = document.querySelector('.switch[data-setting="allowAnonymousTracker"]');
+    if (tracker) tracker.disabled = !d.isAnonymousTrackerSupported;
+  }
+
+  function applyState(st) {
     if (!st) return;
-    stError = typeof st.error === 'string' ? st.error : '';
-    const phase = st.state === 'connected' ? 'connected' : st.state === 'connecting' ? 'connecting' : 'idle';
+    stError = st.lastError?.message ? String(st.lastError.message) : '';
+    state.session = st.sessionInfo || null;
+    state.sessionStatus = st.sessionStatus || null;
+    state.splitState = st.splitTunnelingState || null;
+    state.updater = st.updaterStatus || null;
+    if (st.channelProtocol) state.protocol = String(st.channelProtocol).toUpperCase();
+
+    const phase = phaseOf(st.connectionState);
     if (phase !== state.phase) {
       state.phase = phase;
       if (phase === 'connected') { startClock(); if (globe) globe.setActive(true); }
       else { stopClock(); if (globe) globe.setActive(false); }
     }
-    if (typeof st.durationSec === 'number') state.seconds = Math.floor(st.durationSec);
-    if (typeof st.speedMbps === 'number') state.speed = st.speedMbps;
-    if (typeof st.bytesDown === 'number') state.down = st.bytesDown / 1073741824;
-    if (typeof st.bytesUp === 'number') state.up = st.bytesUp / 1048576;
-    if (st.ip) state.ip = st.ip;
-    if (st.locationId) {
-      const i = state.nodes.findIndex(n => n.id === st.locationId);
-      if (i >= 0 && i !== state.node) { state.node = i; updateLocLabel(); renderPopover(); if (globe) globe.rotateTo(state.nodes[i].lon, state.nodes[i].lat); }
+
+    if (st.sessionInfo?.createdTime) {
+      const created = Date.parse(st.sessionInfo.createdTime);
+      state.seconds = Number.isFinite(created) ? Math.max(0, Math.floor((Date.now() - created) / 1000)) : state.seconds;
+    } else if (phase !== 'connected') state.seconds = 0;
+
+    if (st.sessionInfo?.clientPublicIpAddress) state.ip = st.sessionInfo.clientPublicIpAddress;
+
+    const traffic = st.sessionStatus?.sessionTraffic;
+    if (traffic) {
+      state.down = (traffic.received || 0) / 1073741824;
+      state.up = (traffic.sent || 0) / 1048576;
+      pushTraffic(traffic.received || 0, traffic.sent || 0, st.sessionInfo?.createdTime || null);
+      const speed = st.sessionStatus.speed?.received;
+      state.speed = typeof speed === 'number' ? speed * 8 / 1e6 : 0;
+    } else {
+      state.down = 0; state.up = 0; state.speed = 0;
     }
+
+    applyModeUi(st.splitTunnelingState);
+    renderAccount();
     render();
   }
 
-  function applyLocations(locations) {
-    if (!Array.isArray(locations) || !locations.length) return;
-    const nodes = locations
-      .filter(n => n && typeof n.id === 'string')
-      .map(n => ({
-        id: n.id, flag: n.flag || '🌐', name: n.name || n.nameEn || n.id,
-        sub: n.nameEn || n.name || n.id, lon: Number(n.lon) || 0,
-        lat: Number(n.lat) || 0, ready: Boolean(n.ready),
-        latency: Number(n.latency) || 0, lines: Array.isArray(n.lines) ? n.lines : []
-      }));
-    if (!nodes.length) return;
-    const selectedId = state.nodes[state.node]?.id;
-    state.nodes = nodes;
-    const selected = nodes.findIndex(n => n.id === selectedId);
-    state.node = selected >= 0 ? selected : Math.max(0, nodes.findIndex(n => n.ready));
-    state.line = linesFor(nodes[state.node])[0]?.key || 'main';
+  function onStatePoll(st) {
+    if (!st) return;
+    if (lastConfigTime && st.configTime && st.configTime !== lastConfigTime) {
+      lastConfigTime = st.configTime;
+      refreshInfo().catch(() => {});
+    }
+    applyState(st);
+  }
+
+  async function refreshInfo() {
+    const info = await api.info();
+    state.settings = info.userSettings || null;
+    state.descriptor = info.descriptor || null;
+    const profiles = Array.isArray(info.vpnProfileInfos) ? info.vpnProfileInfos : [];
+    state.profiles = profiles;
+    const currentId = info.userSettings?.vpnProfileId || info.state?.vpnProfile?.vpnProfileId || null;
+    const profile = profiles.find(p => p.vpnProfileId === currentId) || profiles[0] || null;
+    state.profile = profile;
+    state.profileId = profile?.vpnProfileId || null;
+    state.nodes = profile ? buildNodes(profile.locationInfos || []) : [];
+    const sel = profile?.selectedLocationInfo?.serverLocation || info.state?.serverLocationInfo?.serverLocation;
+    let idx = state.nodes.findIndex(n => n.id === sel);
+    if (idx < 0) idx = state.nodes.findIndex(n => n.ready);
+    state.node = idx >= 0 ? idx : 0;
+    const pick = state.nodes[state.node];
+    if (globe && pick && pick.lon !== null && pick.lat !== null) {
+      globe.marker = [pick.lon, pick.lat];
+      globe.rotateTo(pick.lon, pick.lat);
+    }
+
+    const code = info.userSettings?.cultureCode;
+    if (code) {
+      const lang = /^en/i.test(code) ? '英语' : /^zh/i.test(code) ? '中文简体' : null;
+      if (lang && lang !== LANG) applyLang(lang, false);
+    }
+
+    applySettingsUi(info);
+    renderVersion();
+    renderConfig();
     updateLocLabel();
     renderPopover();
+    render();
+    lastConfigTime = info.state?.configTime || lastConfigTime;
   }
+
   async function initBackend() {
     live = await api.probe();
-    if (!live) return;
-    const [status, locations] = await Promise.all([api.status(), api.locations()]);
-    applyLocations(locations);
-    applyStatus(status);
-    sse = api.subscribe(applyStatus);
+    if (!live) {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      live = await api.probe();
+    }
+    if (!live) {
+      if (/(?:^#|&)token=/.test(location.hash)) {
+        apiBroken = true;
+        stError = LANG === '英语' ? 'Cannot reach the local service.' : '无法连接本机服务。';
+        render();
+      }
+      return;
+    }
+    try { await api.configure({ availableCultures: ['zh-CN', 'en'] }); } catch (_) {}
+    await refreshInfo();
+    applyState(await api.state());
+    api.subscribe(onStatePoll, 1000);
+  }
+
+  async function putSettings(mutate) {
+    if (!live || !state.settings) return false;
+    const next = JSON.parse(JSON.stringify(state.settings));
+    mutate(next);
+    try {
+      await api.setUserSettings(next);
+      state.settings = next;
+      return true;
+    } catch (e) {
+      stError = e.message;
+      render();
+      return false;
+    }
+  }
+
+  function setProtocol(proto) {
+    const map = { tcp: 'Tcp', udp: 'Udp', quic: 'Quic' };
+    return putSettings(s => { s.channelProtocol = map[proto] || 'Udp'; });
+  }
+
+  function setMode(mode) {
+    return putSettings(s => {
+      const sp = s.splitTunneling || (s.splitTunneling = {});
+      if (mode === 'global') { sp.enabled = false; }
+      else if (mode === 'rules') { sp.enabled = true; sp.countryMode = 'ExcludeMyCountry'; sp.countries = []; }
+      else if (mode === 'direct') { sp.enabled = true; sp.countryMode = 'IncludeList'; sp.countries = []; }
+    });
   }
 
   function connect() {
-    if (state.phase !== 'idle') return;
+    if (state.phase !== 'idle' || apiBroken) return;
+    if (live && !state.profile) {
+      document.querySelector('#nav button[data-view="account"]')?.click();
+      openCfg('添加配置');
+      return;
+    }
     state.phase = 'connecting';
     render();
-    if (live) { api.connect(state.nodes[state.node].id, state.line); return; }
+    if (live) {
+      const n = state.nodes[state.node];
+      if (!n) { state.phase = 'idle'; render(); return; }
+      api.connect({ vpnProfileId: state.profileId, serverLocation: n.id, planId: 'Normal' })
+        .catch(e => { stError = e.message; state.phase = 'idle'; render(); });
+      return;
+    }
     setTimeout(() => {
       state.phase = 'connected';
       state.seconds = 0;
@@ -304,7 +523,11 @@ if (location.search.includes('dbg')) {
 
   function disconnect() {
     if (state.phase !== 'connected') return;
-    if (live) { api.disconnect(); state.phase = 'idle'; stopClock(); state.speed = 0; render(); if (globe) globe.setActive(false); return; }
+    if (live) {
+      state.phase = 'idle'; stopClock(); state.speed = 0; render(); if (globe) globe.setActive(false);
+      api.disconnect().catch(e => { stError = e.message; render(); });
+      return;
+    }
     state.phase = 'idle';
     stopClock();
     state.speed = 0;
@@ -361,29 +584,54 @@ if (location.search.includes('dbg')) {
     btn.addEventListener('click', () => openDoc(btn.dataset.doc));
   });
 
-  /* ---------- 检查更新（展示用，真实版本走后端接口） ---------- */
+  /* ---------- 检查更新（官方 updater） ---------- */
   const sheet = $('#update-sheet');
-  const NOTES_NEW = () => LANG === '英语'
-    ? '<p>– More regions in the location list</p><p>– Fixed an occasional reconnect failure</p><p>– Faster launch</p>'
-    : '<p>– 节点列表支持更多地区</p><p>– 修复断开后重连偶发失败</p><p>– 启动速度优化</p>';
-  const NOTES_LATEST = '<p>你正在使用最新版本，没有需要更新的内容。</p>';
-  function openUpdate(mode) {
+  function openUpdateSheet(available, version, failed = false) {
+    if (!sheet) return;
+    $('#sheet-title').textContent = failed ? t('检查更新失败') : available ? t('发现新版本') : t('已是最新版本');
+    $('#sheet-ver').textContent = version ? 'v' + String(version).replace(/^v/i, '') : '';
+    $('#sheet-notes').innerHTML = failed && stError ? `<p>${escapeHtml(stError)}</p>` : '';
+    $('#update-cancel').hidden = !available;
+    $('#update-go').textContent = available ? t('前往下载') : t('好的');
+    sheet.dataset.update = available ? 'run' : '';
+    sheet.hidden = false;
+  }
+  function openUpdateDemo(mode) {
     if (!sheet) return;
     const isNew = mode === 'new';
     $('#sheet-title').textContent = isNew ? '发现新版本' : '已是最新版本';
     $('#sheet-ver').textContent = isNew ? 'v0.1.2' : 'v0.1.1';
-    $('#sheet-notes').innerHTML = isNew ? NOTES_NEW() : '';
+    $('#sheet-notes').innerHTML = isNew
+      ? (LANG === '英语'
+        ? '<p>– More regions in the location list</p><p>– Fixed an occasional reconnect failure</p><p>– Faster launch</p>'
+        : '<p>– 节点列表支持更多地区</p><p>– 修复断开后重连偶发失败</p><p>– 启动速度优化</p>')
+      : '';
     $('#update-cancel').hidden = !isNew;
     $('#update-go').textContent = isNew ? '前往下载' : '好的';
+    sheet.dataset.update = '';
     sheet.hidden = false;
   }
+  async function checkUpdate() {
+    if (!live) { openUpdateDemo('latest'); return; }
+    let result = 'Failed';
+    try { result = await api.versionCheck(); } catch (e) { stError = e.message; render(); }
+    try { applyState(await api.state()); } catch (_) {}
+    const failed = result === 'Failed';
+    const available = result === 'UpdateAvailable' || (!failed && Boolean(state.updater?.prompt));
+    const version = available ? (state.updater?.publishInfo?.version || '') : (result === 'Latest' ? (state.descriptor?.version || '') : '');
+    openUpdateSheet(available, version, failed);
+  }
   if (sheet) {
-    $('#go-update')?.addEventListener('click', () => openUpdate('latest'));
+    $('#go-update')?.addEventListener('click', () => { checkUpdate(); });
     $('#update-cancel')?.addEventListener('click', () => { sheet.hidden = true; });
-    $('#update-go')?.addEventListener('click', () => { sheet.hidden = true; });
+    $('#update-go')?.addEventListener('click', () => {
+      if (sheet.dataset.update === 'run' && live)
+        api.startUpdate().catch(e => { stError = e.message; render(); });
+      sheet.hidden = true;
+    });
     sheet.addEventListener('click', e => { if (e.target === sheet) sheet.hidden = true; });
     const up = new URLSearchParams(location.search).get('update');
-    if (up) openUpdate(up === 'latest' ? 'latest' : 'new');
+    if (up) openUpdateDemo(up === 'latest' ? 'latest' : 'new');
   }
 
   /* ---------- 语言 ---------- */
@@ -393,6 +641,30 @@ if (location.search.includes('dbg')) {
   function renderLang(cur) {
     document.querySelectorAll('#lang-list .lang-row').forEach(b => b.classList.toggle('on', b.dataset.lang === cur));
     if (langValue) langValue.textContent = cur;
+  }
+  function renderVersion() {
+    const v = state.descriptor?.version;
+    if (!v) return;
+    document.querySelectorAll('.nav-foot,.side-foot').forEach(el => { el.textContent = 'Isla vpn · ' + v; });
+    const af = document.querySelector('.about-foot');
+    if (af) af.textContent = (LANG === '英语' ? 'Powered by Isla' : '由 Isla 提供支持') + ' · ' + v;
+  }
+  function applyLang(lang, persist = true) {
+    curLang = lang;
+    LANG = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+    renderLang(lang);
+    translateDom();
+    renderVersion();
+    render();
+    renderPopover();
+    updateLocLabel();
+    renderConfig();
+    if (persist && live && state.settings) {
+      const code = lang === '英语' ? 'en' : 'zh-CN';
+      if (state.settings.cultureCode !== code)
+        putSettings(s => { s.cultureCode = code; });
+    }
   }
   let curLang = '中文简体';
   try { curLang = localStorage.getItem(LANG_KEY) || '中文简体'; } catch (_) {}
@@ -404,22 +676,25 @@ if (location.search.includes('dbg')) {
     if (e.target === langSheet) { langSheet.hidden = true; return; }
     const row = e.target.closest('.lang-row');
     if (!row) return;
-    curLang = row.dataset.lang;
-    try { localStorage.setItem(LANG_KEY, curLang); } catch (_) {}
-    if (live) api.setLang(curLang === '英语' ? 'en' : 'zh');
-    renderLang(curLang);
-    if (new URLSearchParams(location.search).get('lang') === 'en') { curLang = '英语'; }
-  LANG = curLang;
-    translateDom();
-    render();
-    renderPopover();
+    applyLang(row.dataset.lang);
     langSheet.hidden = true;
   });
   if (new URLSearchParams(location.search).get('lang') === '1') langSheet.hidden = false;
 
   /* ---------- 支持 ---------- */
   $('#mail-support')?.addEventListener('click', () => { location.href = 'mailto:support@isla.vpn'; });
-  $('#export-log')?.addEventListener('click', () => { /* 接守护进程导出日志 */ });
+  $('#export-log')?.addEventListener('click', async () => {
+    if (!live) return;
+    try {
+      const text = await api.log();
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'isla-vpn-log.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    } catch (e) { stError = e.message; render(); }
+  });
 
   /* ---------- 配置（接入码） ---------- */
   const cfgKey = 'isla-config';
@@ -427,7 +702,20 @@ if (location.search.includes('dbg')) {
   const cfgSheet = $('#config-sheet');
   const cfgInput = $('#config-input');
   const mask = v => v.length > 9 ? v.slice(0, 7) + '•'.repeat(Math.min(14, v.length - 7)) : v;
-  const CFG_RE = /^vh:[A-Za-z0-9_-]{9,}$/;
+  const CFG_RE = /^(?:vh:(?:\/\/)?|vhkey:)[A-Za-z0-9+/=_-]{9,}$/;
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtBytes = n => {
+    if (!Number.isFinite(n) || n <= 0) return '0';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return Math.round(n) + ' B';
+  };
+  const fmtDate = iso => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
   const getCfg = () => {
     try {
       const v = localStorage.getItem(cfgKey) || '';
@@ -435,7 +723,28 @@ if (location.search.includes('dbg')) {
       return v;
     } catch (_) { return ''; }
   };
+  const showCfgError = msg => {
+    const err = $('#config-err');
+    if (!err) return;
+    err.textContent = msg || t('接入码无效：应以 vh: 开头，且长度不少于 12 位。');
+    err.hidden = false;
+  };
+  const hideCfgError = () => { const err = $('#config-err'); if (err) err.hidden = true; };
+
   function renderConfig() {
+    if (live) {
+      const p = state.profile;
+      if (p) {
+        const label = [p.vpnProfileName, (p.hostNames || []).join(', ')].filter(Boolean).join(' · ');
+        cfgSlot.innerHTML = `<div class="config-row"><code>${escapeHtml(label)}</code><button class="btn-ghost" id="edit-config">${t('修改')}</button></div>`;
+        $('#edit-config').addEventListener('click', () => openCfg('修改配置'));
+      } else {
+        cfgSlot.innerHTML = `<button class="config-empty" id="add-config"><span>${t('添加配置')}</span><i>＋</i></button>`;
+        $('#add-config').addEventListener('click', () => openCfg('添加配置'));
+      }
+      renderAccount();
+      return;
+    }
     const v = getCfg();
     const planName = $('#plan-name'), planExp = $('#plan-exp'), planUse = $('#plan-usage'), dev = $('#device-card');
     if (planName) {
@@ -446,31 +755,85 @@ if (location.search.includes('dbg')) {
       if (dev) dev.hidden = !v;
     }
     if (v) {
-      cfgSlot.innerHTML = '<div class="config-row"><code>' + mask(v) + '</code><button class="btn-ghost" id="edit-config">修改</button></div>';
+      cfgSlot.innerHTML = '<div class="config-row"><code>' + escapeHtml(mask(v)) + '</code><button class="btn-ghost" id="edit-config">' + t('修改') + '</button></div>';
       $('#edit-config').addEventListener('click', () => openCfg('修改配置'));
     } else {
-      cfgSlot.innerHTML = '<button class="config-empty" id="add-config"><span>添加配置</span><i>＋</i></button>';
+      cfgSlot.innerHTML = '<button class="config-empty" id="add-config"><span>' + t('添加配置') + '</span><i>＋</i></button>';
       $('#add-config').addEventListener('click', () => openCfg('添加配置'));
     }
   }
+
+  function renderAccount() {
+    if (!live) return;
+    const planName = $('#plan-name'), planExp = $('#plan-exp'), planUse = $('#plan-usage'), dev = $('#device-card');
+    const p = state.profile;
+    const ai = state.session?.accessInfo || null;
+    if (planName) {
+      planName.textContent = p ? (p.isPremium ? 'Premium' : t('免费')) : t('未开通');
+      planName.style.color = p ? '' : 'var(--text3)';
+    }
+    if (planExp) planExp.textContent = p && ai?.expirationTime ? `${fmtDate(ai.expirationTime)} ${LANG === '英语' ? 'expires' : '到期'}` : '';
+    if (planUse) {
+      if (!p) planUse.textContent = t('添加配置后显示套餐与用量');
+      else if (ai && state.sessionStatus?.cycleTraffic) {
+        const cy = state.sessionStatus.cycleTraffic;
+        const used = (cy.received || 0) + (cy.sent || 0);
+        planUse.textContent = ai.maxCycleTraffic ? `${fmtBytes(used)} / ${fmtBytes(ai.maxCycleTraffic)}` : `${t('本次已用')} ${fmtBytes(used)}`;
+      } else planUse.textContent = t('连接后显示用量');
+    }
+    if (dev) {
+      const summary = ai?.devicesSummary;
+      dev.hidden = !(p && summary);
+      if (summary) {
+        const used = $('#device-used');
+        if (used) used.textContent = `${summary.deviceCount || 0} / ${ai.maxDeviceCount || 0}`;
+        const name = $('#device-name');
+        if (name) name.textContent = t('本机');
+        const stateEl = $('#device-state');
+        if (stateEl) stateEl.textContent = t('已激活');
+      }
+    }
+  }
+
   function openCfg(title) {
     $('#config-title').textContent = t(title);
-    cfgInput.value = getCfg();
+    cfgInput.value = live ? '' : getCfg();
+    cfgInput.classList.remove('invalid');
+    hideCfgError();
     cfgSheet.hidden = false;
     setTimeout(() => cfgInput.focus(), 30);
   }
   $('#config-cancel')?.addEventListener('click', () => { cfgSheet.hidden = true; });
-  function saveConfig() {
+  async function saveConfig() {
     const v = cfgInput.value.trim();
-    const ok = CFG_RE.test(v);
-    if (v && !ok) {
+    if (!CFG_RE.test(v)) {
       cfgInput.classList.add('invalid');
-      $('#config-err').hidden = false;
+      showCfgError(t('接入码无效：应以 vh: 开头，且长度不少于 12 位。'));
       return;
     }
     cfgInput.classList.remove('invalid');
-    $('#config-err').hidden = true;
-    try { v ? localStorage.setItem(cfgKey, v) : localStorage.removeItem(cfgKey); } catch (_) {}
+    hideCfgError();
+    if (live) {
+      try {
+        const oldId = state.profileId;
+        const added = await api.addAccessKey(v);
+        cfgInput.value = '';
+        if (oldId && added?.vpnProfileId && oldId !== added.vpnProfileId) {
+          try { await api.deleteProfile(oldId); } catch (_) {}
+        }
+        const settings = JSON.parse(JSON.stringify(state.settings || {}));
+        if (added?.vpnProfileId) settings.vpnProfileId = added.vpnProfileId;
+        try { await api.setUserSettings(settings); state.settings = settings; } catch (_) {}
+        cfgSheet.hidden = true;
+        await refreshInfo();
+        const row = document.querySelector('.config-row');
+        if (row) { row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 900); }
+      } catch (e) {
+        showCfgError(e.message || '');
+      }
+      return;
+    }
+    try { localStorage.setItem(cfgKey, v); } catch (_) {}
     cfgSheet.hidden = true;
     renderConfig();
     const row = document.querySelector('.config-row');
@@ -478,13 +841,14 @@ if (location.search.includes('dbg')) {
   }
   $('#config-save')?.addEventListener('click', saveConfig);
   cfgInput?.addEventListener('keydown', e => { if (e.key === 'Enter') saveConfig(); });
-  cfgInput?.addEventListener('input', () => { cfgInput.classList.remove('invalid'); $('#config-err').hidden = true; });
+  cfgInput?.addEventListener('input', () => { cfgInput.classList.remove('invalid'); hideCfgError(); });
   cfgSheet?.addEventListener('click', e => { if (e.target === cfgSheet) cfgSheet.hidden = true; });
   renderConfig();
   const qp = new URLSearchParams(location.search);
-  if (qp.get('shell') === '1') document.body.classList.add('shell');
+  const inHost = qp.get('shell') === '1' || /(?:^#|&)token=/.test(location.hash) || Boolean(window.chrome?.webview);
+  if (inHost) document.body.classList.add('shell');
   if (qp.get('reset')) { try { localStorage.removeItem(cfgKey); } catch (_) {} }
-  if (qp.get('node') !== null) setTimeout(() => selectNode(Number(qp.get('node')), 'main'), 2600);
+  if (qp.get('node') !== null) setTimeout(() => selectNode(Number(qp.get('node'))), 2600);
   if (qp.get('loc')) setTimeout(() => { const pop = document.getElementById('loc-pop'); if (pop) pop.hidden = false; }, 2400);
   if (qp.get('cfgopen')) openCfg(getCfg() ? '修改配置' : '添加配置');
   if (qp.get('cfgbad')) { openCfg('添加配置'); cfgInput.value = 'abc123'; setTimeout(saveConfig, 60); }
@@ -492,40 +856,56 @@ if (location.search.includes('dbg')) {
 
   /* ---------- 位置弹层 ---------- */
   const setLocOpen = open => { els.pop.hidden = !open; els.locBtn.setAttribute('aria-expanded', String(open)); };
-  els.locBtn.addEventListener('click', e => { e.stopPropagation(); setLocOpen(els.pop.hidden); });
+  els.locBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (live && !state.nodes.length) {
+      document.querySelector('#nav button[data-view="account"]')?.click();
+      openCfg('添加配置');
+      return;
+    }
+    setLocOpen(els.pop.hidden);
+  });
   document.addEventListener('click', () => setLocOpen(false));
   els.pop.addEventListener('click', e => {
     e.stopPropagation();
-    const auto = e.target.closest('.loc-cell[data-auto]');
-    if (auto) {
-      const best = state.nodes.filter(n => n.ready).sort((a, b) => a.latency - b.latency)[0];
-      const idx = state.nodes.indexOf(best);
-      selectNode(idx, 'main', true);
-      state.auto = true;
-      els.locSub.textContent = LANG === '英语' ? 'Auto' : '自动';
-      renderPopover();
-      setLocOpen(false);
-      return;
-    }
     const cell = e.target.closest('.loc-cell[data-i]');
     if (!cell) return;
-    selectNode(Number(cell.dataset.i), cell.dataset.line, true);
-    state.auto = false;
+    selectNode(Number(cell.dataset.i), true);
     setLocOpen(false);
   });
 
   /* ---------- 开关 / 分段 ---------- */
   document.addEventListener('click', e => {
     const sw = e.target.closest('.switch');
-    if (sw) { sw.classList.toggle('on'); sw.setAttribute('aria-checked', sw.classList.contains('on') ? 'true' : 'false'); return; }
+    if (sw) {
+      if (sw.disabled) return;
+      if (live && !sw.dataset.setting) return;
+      sw.classList.toggle('on');
+      sw.setAttribute('aria-checked', sw.classList.contains('on') ? 'true' : 'false');
+      if (live && sw.dataset.setting) {
+        const key = sw.dataset.setting;
+        const on = sw.classList.contains('on');
+        putSettings(s => { s[key] = on; }).then(ok => {
+          if (!ok) {
+            sw.classList.toggle('on', !on);
+            sw.setAttribute('aria-checked', String(!on));
+          }
+        });
+      }
+      return;
+    }
     const seg = e.target.closest('[data-seg] button');
     if (seg) {
-      seg.parentElement.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === seg); b.setAttribute('aria-pressed', b === seg ? 'true' : 'false'); });
+      if (seg.disabled) return;
+      const parent = seg.parentElement;
+      parent.querySelectorAll('button').forEach(b => {
+        const on = b === seg;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
       if (live) {
-        const buttons = [...seg.parentElement.querySelectorAll('button')];
-        const isMode = buttons.some(b => ['全局', '规则', '直连'].includes(b.textContent.trim()));
-        if (isMode) api.setMode({ '全局': 'global', '规则': 'rules', '直连': 'direct' }[seg.textContent.trim()]);
-        else api.setProtocol(seg.textContent.trim().toLowerCase());
+        if (seg.dataset.protocol) setProtocol(seg.dataset.protocol);
+        else if (seg.dataset.mode) setMode(seg.dataset.mode);
       }
     }
   });
@@ -559,6 +939,8 @@ if (location.search.includes('dbg')) {
     state.phase = 'connected';
     state.seconds = 3749;
     state.speed = 82.6;
+    state.down = 2.0;
+    state.up = 537;
     render();
     startClock();
     setTimeout(() => globe && globe.setActive(true), 1200);

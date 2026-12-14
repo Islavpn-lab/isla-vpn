@@ -1,0 +1,95 @@
+name: Windows build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Tag builds create a public GitHub Release. Other runs only validate/build artifacts.
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: 客户端/win壳
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: 客户端/win壳/global.json
+
+      - name: Read release version
+        id: version
+        run: |
+          [xml]$project = Get-Content Isla.csproj
+          $version = $project.Project.PropertyGroup |
+            Where-Object { $_.Version } |
+            Select-Object -First 1 -ExpandProperty Version
+          if (-not $version) { throw 'Isla.csproj has no <Version>.' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Check tag matches project version
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ($env:TAG -ne "v$env:VERSION") {
+            throw "Tag '$env:TAG' must equal project version 'v$env:VERSION'."
+          }
+
+      # Main/PR runs are deliberately cheap: compile exactly the checked-in client source.
+      - name: Compile check
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') || github.event_name == 'pull_request'
+        run: |
+          ./publish/Build-IslaAssets.ps1
+          dotnet build Isla.csproj --configuration Release --runtime win-x64
+
+      # Dispatch runs and tag runs make the actual installer. Bootstrap-Windows.ps1 is for a
+      # developer machine and is intentionally not used here: hosted runners use Chocolatey.
+      - name: Install NSIS
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        working-directory: .
+        run: choco install nsis -y --no-progress
+
+      - name: Build Windows installer and update feed
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        env:
+          REPOSITORY_URL: https://github.com/${{ github.repository }}
+        run: ./build.ps1 -Stage all -RepoUrl "$env:REPOSITORY_URL"
+
+      - name: Upload installer artifacts
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Isla-win-x64-${{ steps.version.outputs.version }}
+          if-no-files-found: error
+          path: |
+            客户端/win壳/dist/Isla-win-x64.exe
+            客户端/win壳/dist/Isla-win-x64.json
+
+      - name: Create or update public GitHub Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        working-directory: 客户端/win壳
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$env:TAG" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "$env:TAG" dist/Isla-win-x64.exe dist/Isla-win-x64.json --clobber
+            gh release edit "$env:TAG" --latest
+          } else {
+            gh release create "$env:TAG" dist/Isla-win-x64.exe dist/Isla-win-x64.json --generate-notes --latest
+          }

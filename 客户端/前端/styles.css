@@ -786,3 +786,6 @@ body.shell .window > .app{border-radius:0}
   .connect{color:#fff}
   .chev{color:#6B7180}
 }
+
+/* 没有对应官方设置/不支持的控件 */
+.seg button:disabled,.switch:disabled{opacity:.35;cursor:default}

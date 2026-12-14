@@ -1,6 +1,8 @@
 # This public repository intentionally contains only the Windows client and its web UI.
 *
 !.gitignore
+!.github/
+!.github/**
 !客户端/
 !客户端/前端/
 !客户端/前端/**
