@@ -78,6 +78,11 @@ jobs:
             sc.exe start Isla
             Start-Sleep -Seconds 5
             sc.exe queryex Isla
+            Write-Host 'Recent application failures for the Isla service:'
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-5) } -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -in @('.NET Runtime', 'Application Error') -or $_.Message -match 'Isla' } |
+              Select-Object -First 20 TimeCreated, ProviderName, Id, LevelDisplayName, Message |
+              Format-List | Out-String -Width 4096 | Write-Host
             throw "Isla service did not remain running after installation."
           }
 
