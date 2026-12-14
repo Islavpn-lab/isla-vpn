@@ -1,0 +1,21 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <IslaWindowsRoot>$(MSBuildThisFileDirectory)..\win壳\</IslaWindowsRoot>
+    <IslaUiZip>$(IslaWindowsRoot)assets\ui.zip</IslaUiZip>
+    <IslaWebRootZip>$(IslaWindowsRoot)assets\web-root.zip</IslaWebRootZip>
+  </PropertyGroup>
+
+  <Target Name="CheckIslaAndroidVersion" BeforeTargets="BeforeBuild">
+    <XmlPeek XmlInputPath="$(IslaWindowsRoot)Isla.csproj" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" PropertyName="IslaWindowsVersion" />
+    </XmlPeek>
+    <Error Condition="'$(IslaWindowsVersion)' != '$(Version)'"
+           Text="Android Version ($(Version)) must match ../win壳/Isla.csproj ($(IslaWindowsVersion))." />
+  </Target>
+
+  <!-- Build-IslaAssets.ps1 is the sole source of these stamped archives. This target only verifies their presence. -->
+  <Target Name="CheckIslaAndroidWebAssets" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(IslaUiZip)')" Text="Missing ../win壳/assets/ui.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
+    <Error Condition="!Exists('$(IslaWebRootZip)')" Text="Missing ../win壳/assets/web-root.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
+  </Target>
+</Project>

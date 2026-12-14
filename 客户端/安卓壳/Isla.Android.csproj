@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-android37.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- This identifier and data directory are a compatibility contract after the first public APK. -->
+    <ApplicationId>com.isla.vpn.android.web</ApplicationId>
+    <ApplicationTitle>Isla</ApplicationTitle>
+    <ApplicationDisplayVersion>0.1.4</ApplicationDisplayVersion>
+    <ApplicationVersion>104</ApplicationVersion>
+    <Version>0.1.4</Version>
+    <AssemblyName>Isla.Android</AssemblyName>
+    <RootNamespace>Isla.Android</RootNamespace>
+    <Product>Isla vpn</Product>
+    <Company>Isla</Company>
+    <Copyright>Copyright © Isla</Copyright>
+
+    <VhAppIdBase>com.isla.vpn</VhAppIdBase>
+    <VhAppName>Isla vpn</VhAppName>
+    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppIdChannel>web</VhAppIdChannel>
+    <VhPackageVersion>9.1.893</VhPackageVersion>
+    <!-- Kept equal to the Windows shell because 9.1.893 is not published for this asset package. -->
+    <VhIpLocationsPackageVersion>9.0.877</VhIpLocationsPackageVersion>
+    <AndroidManifest>Properties/AndroidManifest.xml</AndroidManifest>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <PublishTrimmed>true</PublishTrimmed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Official app lifecycle, WebView host, local API web host, and Android VPN service.
+         Unlike Windows' separate VPN-host executable, this Android host package contributes the
+         Android VpnService directly to the APK during manifest merge. -->
+    <PackageReference Include="VpnHood.AppHosting.WebView.Android" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.AppLogic.App.Android" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.Core.Client.VpnServices.Host.Android" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.AppLogic.Api.WebHost" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.Net.IpLocations.Assets.Ip2LocationLite" Version="$(VhIpLocationsPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="../前端/assets/icon.png" Link="mipmap/isla_icon.png" />
+    <AndroidResource Include="Resources/xml/network_security_config.xml" />
+    <!-- The host reads the same paths as the Windows shell, from APK assets. -->
+    <AndroidAsset Include="../win壳/assets/ui.zip" Link="assets/ui.zip" />
+    <AndroidAsset Include="../win壳/assets/web-root.zip" Link="assets/web-root.zip" />
+  </ItemGroup>
+
+  <Import Project="IslaAndroidAssets.targets" />
+</Project>

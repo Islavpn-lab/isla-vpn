@@ -1,0 +1,57 @@
+using Android.App;
+using Android.Runtime;
+using VpnHood.AppHosting.WebView.Android;
+using VpnHood.AppLogic.Api.WebHost;
+using VpnHood.AppLogic.App;
+using VpnHood.AppLogic.App.Android.Constants;
+using VpnHood.Net.Toolkit.Assets;
+
+namespace Isla.Android;
+
+/// <summary>
+/// Isla's Android application head. VpnHood owns the app logic, local API host and VPN service;
+/// this class supplies Isla identity and the packaged web resources only.
+/// </summary>
+[Application(
+    Label = "Isla",
+    Icon = "@mipmap/isla_icon",
+    Theme = "@style/Theme.Isla",
+    NetworkSecurityConfig = "@xml/network_security_config",
+    AllowBackup = false,
+    SupportsRtl = true)]
+public sealed class App(IntPtr javaReference, JniHandleOwnership transfer)
+    : AndroidWebViewApplication(javaReference, transfer)
+{
+#if DEBUG
+    // Match VpnHood's official Android head: Debug keeps the local API available for development.
+    private const bool IsDebugMode = true;
+#else
+    private const bool IsDebugMode = false;
+#endif
+
+    protected override AppInitParams CreateInitParams() => new()
+    {
+        AppId = PackageName ?? throw new InvalidOperationException("Android package id is unavailable."),
+        AppName = "Isla vpn",
+        AppVersion = typeof(App).Assembly.GetName().Version
+                     ?? throw new InvalidOperationException("Android application version is unavailable."),
+        // Do not rename after distribution: it contains profiles and the service's persisted state.
+        StorageFolderName = "Isla",
+        AppOptionsFactory = CreateAppOptions
+    };
+
+    private static AppOptions CreateAppOptions(AppOptionsContext context) => new(context, IsDebugMode)
+    {
+        AppIdBase = "com.isla.vpn",
+        PackageTitle = "Isla",
+        CompanyName = "Isla",
+        UiTheme = "isla",
+        IsAddAccessKeySupported = true,
+        LogoAssetPath = "assets/icon.png",
+        PrivacyConsentAssetName = "privacy-consent-isla",
+        IpLocationZipAsset = new Asset(context.PackagedAssetProvider, "iplocations/IpLocations.zip"),
+        UiZipAssets = [new Asset(context.PackagedAssetProvider, "assets/ui.zip")],
+        WebRootZipAsset = new Asset(context.PackagedAssetProvider, "assets/web-root.zip"),
+        WebHostFactory = new VpnHoodAppWebHostFactory()
+    };
+}

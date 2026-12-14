@@ -1,0 +1,12 @@
+<Project>
+  <!-- NuGet's build-transitive props read these before the project body. -->
+  <PropertyGroup>
+    <VhAppIdBase>com.isla.vpn</VhAppIdBase>
+    <VhAppName>Isla vpn</VhAppName>
+    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppIdChannel>web</VhAppIdChannel>
+    <Company>Isla</Company>
+    <Copyright>Copyright © Isla</Copyright>
+    <VhAppSettingsFile>$(MSBuildThisFileDirectory)appsettings.json</VhAppSettingsFile>
+  </PropertyGroup>
+</Project>
