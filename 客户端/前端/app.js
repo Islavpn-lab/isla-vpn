@@ -676,10 +676,10 @@ if (location.search.includes('dbg')) {
     const lang = LANG === '英语' ? 'en' : 'zh';
     let title = lang === 'en' ? 'Privacy notice' : '隐私提示';
     let html = lang === 'en'
-      ? "<p>Isla vpn stores imported VPN profiles and the connection settings on this Windows device so that it can establish a VPN connection. Your access key is handled by the official VpnHood client service and is not embedded in this application package.</p><p>Before connecting, review Isla's Privacy Policy and Terms of Service in the application.</p>"
-      : '<p>Isla vpn 会在这台 Windows 设备上保存已导入的 VPN 配置和连接设置，以便建立 VPN 连接。access key 由官方 VpnHood 客户端服务处理，不会被写入本应用安装包。</p><p>连接前，请在应用中阅读 Isla 的隐私政策和服务条款。</p>';
+      ? "<p>Isla vpn stores imported VPN profiles and the connection settings on this device so that it can establish a VPN connection. Your access key is handled by the VPN service on this device and is not embedded in this application package.</p><p>Before connecting, review Isla's Privacy Policy and Terms of Service in the application.</p>"
+      : '<p>Isla vpn 会在这台设备上保存已导入的 VPN 配置和连接设置，以便建立 VPN 连接。接入码由本机 VPN 服务处理，不会被写入本应用安装包。</p><p>连接前，请在应用中阅读 Isla 的隐私政策和服务条款。</p>';
     try {
-      const r = await fetch(`legal/consent-${lang}.md`);
+      const r = await fetch(`legal/consent-${lang}.md?v=3`);
       if (r.ok) {
         const parsed = consentMarkdownToHtml(await r.text());
         if (parsed.title) title = parsed.title;
@@ -1016,5 +1016,12 @@ if (location.search.includes('dbg')) {
     render();
     startClock();
     setTimeout(() => globe && globe.setActive(true), 1200);
+  }
+
+  // 本地预览隐私同意页：?consent=1
+  if (params.get('consent') === '1') {
+    consentPending = true;
+    if (consentSheet) consentSheet.hidden = false;
+    loadConsent();
   }
 })();
