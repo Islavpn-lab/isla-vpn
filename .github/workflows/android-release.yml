@@ -87,7 +87,10 @@ jobs:
           dotnet publish Isla.Android.csproj "${common[@]}" -p:AndroidPackageFormat=aab -o dist/aab
           cp "$(find dist/apk -type f -name '*.apk' -print -quit)" dist/Isla-android-arm64.apk
           cp "$(find dist/aab -type f -name '*.aab' -print -quit)" dist/Isla-android-arm64.aab
-          sha256sum dist/Isla-android-arm64.apk dist/Isla-android-arm64.aab > dist/Isla-android-arm64.sha256
+          (
+            cd dist
+            sha256sum Isla-android-arm64.apk Isla-android-arm64.aab > Isla-android-arm64.sha256
+          )
 
       - name: Verify signed APK and bundled VPN service
         run: |
