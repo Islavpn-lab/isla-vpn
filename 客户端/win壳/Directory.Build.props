@@ -6,7 +6,8 @@
     <VhAppPackageTitle>Isla</VhAppPackageTitle>
     <VhAppIdChannel>web</VhAppIdChannel>
     <VhAppVpnHostName>IslaVpnHost</VhAppVpnHostName>
-    <VhAppCommandName>isla</VhAppCommandName>
+    <!-- Must differ from Isla.exe on Windows' case-insensitive file system. -->
+    <VhAppCommandName>isla-cli</VhAppCommandName>
     <VhAppUpdaterName>vhupdate</VhAppUpdaterName>
     <!-- Keep the client hosting packages aligned with the deployed servers. -->
     <VhPackageVersion>9.1.893</VhPackageVersion>

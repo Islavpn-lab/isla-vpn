@@ -61,14 +61,14 @@ if ($Stage -in @("all", "package")) {
         DeprecatedVersion = ""
         NotificationDelay = 0
         ExeFile = "Isla.exe"
-        CommandFile = "isla.exe"
+        CommandFile = "isla-cli.exe"
     } | ConvertTo-Json | Set-Content -Encoding Ascii $feedFile
 
     $makensis = Get-MakeNsis
     $defines = @(
         "/DPRODUCT_NAME=Isla vpn",
         "/DINSTANCE_NAME=Isla",
-        "/DCOMMAND_NAME=isla",
+        "/DCOMMAND_NAME=isla-cli",
         "/DUPDATER_NAME=vhupdate",
         "/DVERSION=$Version",
         "/DVERSION4=$Version.0",

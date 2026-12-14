@@ -2,6 +2,8 @@
 
 Windows 版采用 VpnHood `9.1.893` 的官方 desktop host、Windows service、本地 API 和 `WindowsVpnHost`。`Desktop/IslaDesktopUi.cs` 仅实现 WinForms + WebView2 的 `IDesktopUi` 外壳；它加载官方本地 Web Host 地址，不实现 VPN、状态 API 或更新逻辑。
 
+Windows 的窗口启动器是 `Isla.exe`，命令行启动器是 `isla-cli.exe`；两者必须保持不同名，不能只靠大小写区分。
+
 - `VpnHost/Program.cs` 只调用 `WindowsVpnHost.Run(args)`。
 - `assets/ui.zip` 提供图标、字体、主题与隐私提示；`assets/web-root.zip` 提供网页与法律 PDF。两者带官方 Web Host 所需的 `VHSTAMP` 头。
 - 资源更新：运行 `publish/Build-IslaAssets.ps1`。该脚本不读取 key、token 或私钥。
