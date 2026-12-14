@@ -69,10 +69,16 @@ jobs:
 
       - name: Install and verify the VPN service
         run: |
-          Start-Process -FilePath .\dist\Isla-win-x64.exe -ArgumentList '/S' -Wait
-          $service = Get-Service -Name Isla -ErrorAction Stop
-          if ($service.Status -ne 'Running') {
-            throw "Isla service state after installation: $($service.Status)."
+          $installer = Start-Process -FilePath .\dist\Isla-win-x64.exe -ArgumentList '/S' -Wait -PassThru
+          $service = Get-Service -Name Isla -ErrorAction SilentlyContinue
+          if ($installer.ExitCode -ne 0 -or -not $service -or $service.Status -ne 'Running') {
+            Write-Host "Installer exit code: $($installer.ExitCode)"
+            sc.exe qc Isla
+            sc.exe queryex Isla
+            sc.exe start Isla
+            Start-Sleep -Seconds 5
+            sc.exe queryex Isla
+            throw "Isla service did not remain running after installation."
           }
 
       - name: Upload installer artifacts
