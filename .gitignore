@@ -1,0 +1,17 @@
+# This public repository intentionally contains only the Windows client and its web UI.
+*
+!.gitignore
+!客户端/
+!客户端/前端/
+!客户端/前端/**
+!客户端/win壳/
+!客户端/win壳/**
+
+# Never publish build outputs or local WebView/.NET state.
+客户端/win壳/**/bin/
+客户端/win壳/**/obj/
+客户端/win壳/dist/
+**/.DS_Store
+
+# Front-end screenshots are local design-review material, not product source.
+客户端/前端/预览/

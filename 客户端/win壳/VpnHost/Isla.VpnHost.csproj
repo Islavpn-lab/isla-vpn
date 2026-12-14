@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <!-- Keep the self-contained runtime graph identical to the WinForms desktop host. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>IslaVpnHost</AssemblyName>
+    <RootNamespace>Isla.VpnHost</RootNamespace>
+    <Version>0.1.1</Version>
+    <!-- The VPN host is started only by the official desktop daemon, never as a user command. -->
+    <VhAppCommandName />
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="VpnHood.Core.Client.VpnServices.Host.WindowsTun" Version="$(VhPackageVersion)" />
+  </ItemGroup>
+</Project>

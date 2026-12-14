@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Allows CI/static validation from a non-Windows host; Windows remains the supported runtime. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Isla</AssemblyName>
+    <RootNamespace>Isla</RootNamespace>
+    <!-- Build metadata read by the official desktop daemon to find its VPN host/updater. -->
+    <VhAppIdBase>com.isla.vpn</VhAppIdBase>
+    <VhAppName>Isla vpn</VhAppName>
+    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppIdChannel>web</VhAppIdChannel>
+    <Product>Isla vpn</Product>
+    <Company>Isla</Company>
+    <Copyright>Copyright © Isla</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\\Isla.ico</ApplicationIcon>
+    <Version>0.1.1</Version>
+    <AssemblyVersion>0.1.1.0</AssemblyVersion>
+    <FileVersion>0.1.1.0</FileVersion>
+    <VhAppVpnHostName>IslaVpnHost</VhAppVpnHostName>
+    <VhAppCommandName>isla</VhAppCommandName>
+    <VhAppUpdaterName>vhupdate</VhAppUpdaterName>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="VpnHood.AppHosting.Desktop.WindowsTun" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.AppHosting.WebView.Windows" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.AppLogic.Api.WebHost" Version="$(VhPackageVersion)" />
+    <PackageReference Include="VpnHood.Net.IpLocations.Assets.Ip2LocationLite" Version="$(VhIpLocationsPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The VPN host is a separate executable, not source for the desktop shell. -->
+    <Compile Remove="VpnHost\**\*.cs" />
+    <ProjectReference Include="VpnHost\\Isla.VpnHost.csproj" ReferenceOutputAssembly="false" VhAppVpnHost="true" />
+  </ItemGroup>
+  <Import Project="IslaAssets.targets" />
+</Project>

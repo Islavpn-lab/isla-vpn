@@ -1,0 +1,3 @@
+Source: https://github.com/vpnhood/VpnHood/tree/v9.1.893/pub/lib/vh-installer/win
+Version: v9.1.893
+License: GNU Lesser General Public License v2.1 (see ../LICENSE).

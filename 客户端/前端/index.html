@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0B10" media="(min-width:701px)">
+<meta name="theme-color" content="#F6F7FB" media="(max-width:700px)">
+<title>Isla vpn</title>
+<link rel="stylesheet" href="styles.css?v=111">
+</head>
+<body class="intro">
+
+<div class="window">
+    <div id="splash">
+      <div class="splash-brand"><b>Isla</b><span>vpn</span></div>
+    </div>
+    <div class="app">
+  <aside class="sidebar">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+
+    <nav class="nav" id="nav" aria-label="菜单">
+      <div class="nav-head">
+        <div class="nav-brand"><b>Isla</b><span>vpn</span></div>
+        <button class="nav-close" id="nav-close" aria-label="关闭菜单"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <button class="active" data-view="home" aria-current="page">
+        <svg viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.5l8.5 7.1V20a1 1 0 0 1-1 1h-4.6v-6.4H9.1V21H4.5a1 1 0 0 1-1-1z"/></svg>
+        <span>主页</span>
+      </button>
+      <button data-view="account">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-3.9 3.4-6 7.5-6s7.5 2.1 7.5 6"/></svg>
+        <span>账户</span>
+      </button>
+      <button data-view="about">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none"/></svg>
+        <span>关于</span>
+      </button>
+      <button data-view="support">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.7"/><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg>
+        <span>支持</span>
+      </button>
+      <button data-view="settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h10M18 17h2"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+        <span>设置</span>
+      </button>
+      <div class="nav-foot">Isla vpn · 0.1.1</div>
+    </nav>
+
+    <div class="side-foot">Isla vpn · 0.1.1</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="topbar-row">
+        <button class="menu-btn" id="menu-btn" aria-label="菜单" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <button class="back-btn" id="back-btn" aria-label="返回">
+          <svg viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>
+        </button>
+        <div class="wordmark"><span class="a">Isla</span><span class="b">vpn</span></div>
+        <div class="status-pill" id="pill"><i></i><span id="pill-text">未连接</span></div>
+      </div>
+    </header>
+
+    <!-- 主页 -->
+    <section class="view home" id="view-home">
+      <div class="globe-bg">
+        <canvas id="globe"></canvas>
+        <div class="marker" id="marker"><i></i></div>
+      </div>
+
+      <div class="home-ui">
+        <div class="home-col left">
+          <div class="card glass status">
+            <div class="label">连接状态</div>
+            <div class="state" id="state"><i></i><b id="state-text">未连接</b></div>
+            <div class="meta">
+              <div><span>时长</span><b id="duration" class="num">--:--:--</b></div>
+              <div><span>负载</span><b>16%</b></div>
+            </div>
+          </div>
+
+          <div class="card glass traffic">
+            <div class="label">今日流量</div>
+            <div class="big"><b id="today">2.0</b><small>GB</small></div>
+            <div class="chart" id="chart"></div>
+            <div class="legend">
+              <span>↓ <b id="down">2.0 GB</b></span>
+              <span>↑ <b id="up">537 MB</b></span>
+            </div>
+          </div>
+
+          <div class="card glass speed">
+            <div class="label">速度</div>
+            <div class="big"><b id="speed">0.0</b><small>Mbps</small></div>
+            <div class="meter"><i id="meter" style="width:0%"></i></div>
+            <div class="scale"><span>0</span><span>100+</span></div>
+          </div>
+        </div>
+
+        <div class="home-col right">
+          <div class="card glass loc">
+            <div class="label">虚拟位置</div>
+            <button class="loc-row" id="loc-btn" aria-expanded="false" aria-controls="loc-pop">
+              <span class="flag" id="loc-flag">🇸🇬</span>
+              <span class="loc-txt"><b id="loc-name">新加坡</b><small id="loc-sub">Singapore · SGP1</small></span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></svg>
+            </button>
+            <div class="loc-pop" id="loc-pop" hidden></div>
+          </div>
+
+          <div class="card glass mode">
+            <div class="label">模式</div>
+            <div class="seg" data-seg>
+              <button class="on">全局</button><button>规则</button><button>直连</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="connect-wrap">
+          <button class="connect" id="connect" aria-label="连接">
+            <svg class="ico-power" viewBox="0 0 24 24"><path d="M12 3.2v8.4"/><path d="M6.7 6.6a8 8 0 1 0 10.6 0"/></svg>
+            <svg class="ico-stop" viewBox="0 0 24 24"><rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2.2"/></svg>
+            <span class="connect-label" id="connect-label">未连接</span>
+            <span class="ring"></span>
+          </button>
+          <div class="connect-meta">
+            <b id="meta-duration">--:--:--</b><i>·</i><span>负载 <b>16%</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 账户 -->
+    <section class="view page" id="view-account" hidden>
+      <h1>账户</h1>
+      <div class="card pad">
+        <div class="label">套餐</div>
+        <div class="plan"><b id="plan-name">Premium</b><em id="plan-exp">2026-10-05 到期</em></div>
+        <div class="scale"><span id="plan-usage">本月已用 12.4 GB</span><span></span></div>
+      </div>
+      <div class="card pad">
+        <div class="label">配置</div>
+        <div id="config-slot"></div>
+      </div>
+      <div class="card pad" id="device-card">
+        <div class="label">设备</div>
+        <div class="rows">
+          <div class="row"><span class="k">本机 · MacBook Pro</span><span class="v ok">已激活</span></div>
+          <div class="row"><span class="k">已用设备</span><span class="v">1 / 3</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于 -->
+    <section class="view page about-page" id="view-about" hidden>
+      <div class="about-hero">
+        <img class="about-icon" src="assets/icon.png" alt="">
+        <div>
+          <h1>Isla vpn</h1>
+        </div>
+      </div>
+
+      <p class="about-tag">简单 · 安全 · 互联</p>
+
+      <div class="links">
+        <button class="lrow" id="go-update"><span>检查更新</span><i>›</i></button>
+        <button class="lrow" data-doc="privacy"><span>隐私政策</span><i>›</i></button>
+        <button class="lrow" data-doc="terms"><span>服务条款</span><i>›</i></button>
+      </div>
+
+      <p class="about-foot">由 Isla 提供支持 · 0.1.1</p>
+    </section>
+
+    <!-- 支持 -->
+    <section class="view page" id="view-support" hidden>
+      <h1>支持</h1>
+
+      <div class="links">
+        <button class="lrow" id="mail-support"><span>邮件支持</span><em>support@isla.vpn</em></button>
+        <button class="lrow" data-doc="guide"><span>使用文档</span><i>›</i></button>
+        <button class="lrow" id="export-log"><span>导出诊断日志</span><em>最近 7 天</em></button>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view page" id="view-settings" hidden>
+      <h1>设置</h1>
+
+      <div class="card pad">
+        <div class="label">连接</div>
+        <div class="rows">
+          <div class="row"><span class="k">开机自动连接</span><button class="switch on"></button></div>
+          <div class="row"><span class="k">断线自动重连</span><button class="switch on"></button></div>
+          <div class="row"><span class="k">克隆模式</span><button class="switch"></button></div>
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div class="rows">
+          <div class="row"><span class="k">语言</span><button class="v chev-v" id="open-lang">中文简体</button></div>
+        </div>
+      </div>
+
+      <div class="card pad">
+        <div class="label">协议</div>
+        <div class="seg" data-seg><button>TCP</button><button class="on">UDP</button><button>QUIC</button></div>
+      </div>
+
+      <div class="card pad">
+        <div class="label">隐私</div>
+        <div class="rows">
+          <div class="row"><span class="k">DNS</span><span class="v chev-v">自动</span></div>
+          <div class="row"><span class="k">阻止 WebRTC 泄漏</span><button class="switch on"></button></div>
+          <div class="row"><span class="k">发送匿名诊断</span><button class="switch"></button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+
+
+  </div>
+</div>
+
+
+<div class="sheet" id="update-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-card">
+    <h3 id="sheet-title">发现新版本</h3>
+    <p class="ver" id="sheet-ver">v0.1.1</p>
+    <div class="changelog" id="sheet-notes"></div>
+    <div class="sheet-actions">
+      <button id="update-cancel">取消</button>
+      <button id="update-go">前往下载</button>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<div class="sheet" id="lang-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="lang-title">
+  <div class="sheet-card lang-card">
+    <h3 id="lang-title">语言</h3>
+    <div class="lang-list" id="lang-list">
+      <button class="lang-row" data-lang="中文简体"><i></i><span>中文简体</span></button>
+      <button class="lang-row" data-lang="英语"><i></i><span>英语</span></button>
+    </div>
+  </div>
+</div>
+
+
+<div class="sheet" id="config-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="config-title">
+  <div class="sheet-card">
+    <h3 id="config-title">添加配置</h3>
+    <input class="field" id="config-input" aria-label="接入码" placeholder="粘贴接入码，例如 vh:…" autocomplete="off" spellcheck="false">
+    <p class="field-err" id="config-err" hidden>接入码无效：应以 vh: 开头，且长度不少于 12 位。</p>
+    <div class="sheet-actions">
+      <button id="config-cancel">取消</button>
+      <button id="config-save">保存</button>
+    </div>
+  </div>
+    </div>
+</div>
+
+<script type="module" src="app.js?v=111"></script>
+</body>
+</html>

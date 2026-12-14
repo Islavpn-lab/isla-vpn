@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <!-- Identity must live here: VpnHood reads it before each .csproj. -->
+    <VhAppIdBase>com.isla.vpn</VhAppIdBase>
+    <VhAppName>Isla vpn</VhAppName>
+    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppIdChannel>web</VhAppIdChannel>
+    <VhAppVpnHostName>IslaVpnHost</VhAppVpnHostName>
+    <VhAppCommandName>isla</VhAppCommandName>
+    <VhAppUpdaterName>vhupdate</VhAppUpdaterName>
+    <!-- Keep the client hosting packages aligned with the deployed servers. -->
+    <VhPackageVersion>9.1.893</VhPackageVersion>
+    <VhIpLocationsPackageVersion>9.0.877</VhIpLocationsPackageVersion>
+    <!-- This must be available before VpnHood's build-transitive props are imported. -->
+    <Company>Isla</Company>
+    <Copyright>Copyright © Isla</Copyright>
+    <!-- Lets CI validate the Windows target from a non-Windows host. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>
