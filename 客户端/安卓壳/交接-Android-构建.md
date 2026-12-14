@@ -69,7 +69,7 @@ NETSDK1147: To build this project, the following workloads must be installed: ma
 
 不要直接继续反复运行全量 `dotnet workload install android`：本机数据卷只余约 4.6 GB，之前它下载了大量非 Debug APK 所需的多架构/NativeAOT 组件并一度因空间不足回滚。
 
-已新增 `.github/workflows/android-debug.yml`。该工作流在干净的 Ubuntu runner 上固定 .NET SDK `11.0.100` 和 Android workload set `11.0.101.1`，自动安装 API 37.0 的 Android SDK 依赖，重建共享资源，并上传未签名 Debug APK artifact。它会在上传前核验 APK 含有官方 `AndroidVpnService` 与两个 Web 资源包。它不使用任何签名密钥、不创建 Release，也尚未在远端成功运行；推送或手动触发后应先查看首次运行日志。
+已新增 `.github/workflows/android-debug.yml`。该工作流在干净的 Ubuntu runner 上固定 .NET SDK `11.0.100`、Android workload set `11.0.101.1` 和 JDK 21，自动安装 API 37.0 的 Android SDK 依赖，重建共享资源，并上传未签名 Debug APK artifact。它会在上传前核验 APK 含有官方 `AndroidVpnService` 与两个 Web 资源包。它不使用任何签名密钥、不创建 Release，也尚未在远端成功运行；推送或手动触发后应先查看首次运行日志。
 
 ## 推荐接手顺序
 
