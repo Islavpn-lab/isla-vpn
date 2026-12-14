@@ -37,7 +37,8 @@ const EN = {
   '越南': 'Vietnam', '菲律宾': 'Philippines', '印度尼西亚': 'Indonesia',
   '本次流量': 'This session', '免费': 'Free', '自动选择': 'Automatic',
   '连接后显示用量': 'Usage appears after connecting', '本次已用': 'Used this session',
-  '本机': 'This device', '检查更新失败': 'Update check failed'
+  '本机': 'This device', '检查更新失败': 'Update check failed',
+  '隐私提示': 'Privacy notice', '同意并继续': 'Agree and continue', '不可用': 'Unavailable'
 };
 let LANG = '中文简体';
 const t = zh => (LANG === '英语' ? (EN[zh] || zh) : zh);
@@ -109,8 +110,8 @@ if (location.search.includes('dbg')) {
       { id: '*/*', flag: '⚡', name: '最快', sub: '', countryName: '', region: '', ready: true, auto: true },
       { id: 'sg', flag: '🇸🇬', name: '新加坡', sub: 'Singapore', countryName: 'Singapore', region: 'Singapore', lon: 103.8, lat: 1.35, ready: true },
       { id: 'us', flag: '🇺🇸', name: '美国', sub: 'United States', countryName: 'United States', region: '', lon: -122.4, lat: 37.8, ready: true },
-      { id: 'jp', flag: '🇯🇵', name: '日本', sub: 'Japan · Tokyo', countryName: 'Japan', region: 'Tokyo', lon: 139.7, lat: 35.7, ready: false },
-      { id: 'uk', flag: '🇬🇧', name: '英国', sub: 'United Kingdom · London', countryName: 'United Kingdom', region: 'London', lon: -0.12, lat: 51.5, ready: false }
+      { id: 'planned-JP', flag: '🇯🇵', name: '日本', sub: 'Japan', countryName: 'Japan', countryCode: 'JP', region: '', lon: 139.7, lat: 35.7, ready: false, planned: true },
+      { id: 'planned-IN', flag: '🇮🇳', name: '印度', sub: 'India', countryName: 'India', countryCode: 'IN', region: '', lon: 78.0, lat: 20.6, ready: false, planned: true }
     ],
     node: 1,
     profile: null, profileId: null, profiles: [],
@@ -220,6 +221,11 @@ if (location.search.includes('dbg')) {
     return String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
   };
 
+  const COMING_SOON = [
+    { countryCode: 'JP', name: '日本', countryName: 'Japan', lon: 139.7, lat: 35.7 },
+    { countryCode: 'IN', name: '印度', countryName: 'India', lon: 78.0, lat: 20.6 }
+  ];
+
   function buildNodes(locations) {
     if (!Array.isArray(locations)) return [];
     const nodes = locations.map(l => {
@@ -233,13 +239,24 @@ if (location.search.includes('dbg')) {
         flag: auto ? '⚡' : countryFlag(l.countryCode),
         name: auto ? '最快' : (COUNTRY_NAMES[l.countryCode] || countryName || l.countryCode),
         sub: auto ? '' : [countryName, region && region !== countryName ? region : ''].filter(Boolean).join(' · '),
-        countryName, region, auto,
+        countryName, region, auto, countryCode: l.countryCode, premium: Boolean(o.hasPremium),
         ready: o.normal !== null && o.normal !== undefined,
         lon: coords ? coords[0] : null,
         lat: coords ? coords[1] : null
       };
     });
     nodes.sort((a, b) => Number(b.auto) - Number(a.auto));
+
+    // 还没上线的地区：只做预告，不能连接；已经在 Server Farm 里出现的不再重复
+    const have = new Set(nodes.map(n => n.countryCode));
+    for (const p of COMING_SOON) {
+      if (have.has(p.countryCode)) continue;
+      nodes.push({
+        id: 'planned-' + p.countryCode, flag: countryFlag(p.countryCode), name: p.name, sub: p.countryName,
+        countryName: p.countryName, region: '', countryCode: p.countryCode, auto: false, planned: true,
+        ready: false, lon: p.lon, lat: p.lat
+      });
+    }
     return nodes;
   }
 
@@ -273,7 +290,8 @@ if (location.search.includes('dbg')) {
     if (!state.nodes.length) { els.pop.innerHTML = ''; return; }
     els.pop.innerHTML = state.nodes.map((n, i) => {
       if (!n.ready) {
-        return `<div class="loc-cell off" aria-disabled="true"><span>${n.flag}</span><b>${t(n.name)}</b><em>${t('即将上线')}</em></div>`;
+        const tag = n.planned ? t('即将上线') : (n.premium ? 'Premium' : t('不可用'));
+        return `<div class="loc-cell off" aria-disabled="true"><span>${n.flag}</span><b>${t(n.name)}</b><em>${tag}</em></div>`;
       }
       const on = i === state.node;
       const flag = n.auto ? '<span class="bolt">⚡</span>' : `<span>${n.flag}</span>`;
@@ -443,6 +461,7 @@ if (location.search.includes('dbg')) {
     updateLocLabel();
     renderPopover();
     render();
+    checkConsent(info);
     lastConfigTime = info.state?.configTime || lastConfigTime;
   }
 
@@ -496,7 +515,7 @@ if (location.search.includes('dbg')) {
   }
 
   function connect() {
-    if (state.phase !== 'idle' || apiBroken) return;
+    if (state.phase !== 'idle' || apiBroken || consentPending) return;
     if (live && !state.profile) {
       document.querySelector('#nav button[data-view="account"]')?.click();
       openCfg('添加配置');
@@ -634,6 +653,58 @@ if (location.search.includes('dbg')) {
     if (up) openUpdateDemo(up === 'latest' ? 'latest' : 'new');
   }
 
+  /* ---------- 首次启动隐私同意 ---------- */
+  const consentSheet = $('#consent-sheet');
+  const consentBody = $('#consent-body');
+  let consentPending = false;
+
+  function consentMarkdownToHtml(md) {
+    const lines = String(md).replace(/\{appName\}/g, 'Isla vpn').split(/\r?\n/);
+    let title = '';
+    const paras = [];
+    let cur = [];
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (/^#\s+/.test(line)) { if (!title) { title = line.replace(/^#\s+/, ''); continue; } }
+      if (!line) { if (cur.length) { paras.push(cur.join(' ')); cur = []; } continue; }
+      cur.push(line);
+    }
+    if (cur.length) paras.push(cur.join(' '));
+    return { title, html: paras.map(p => `<p>${escapeHtml(p)}</p>`).join('') };
+  }
+  async function loadConsent() {
+    const lang = LANG === '英语' ? 'en' : 'zh';
+    let title = lang === 'en' ? 'Privacy notice' : '隐私提示';
+    let html = lang === 'en'
+      ? "<p>Isla vpn stores imported VPN profiles and the connection settings on this Windows device so that it can establish a VPN connection. Your access key is handled by the official VpnHood client service and is not embedded in this application package.</p><p>Before connecting, review Isla's Privacy Policy and Terms of Service in the application.</p>"
+      : '<p>Isla vpn 会在这台 Windows 设备上保存已导入的 VPN 配置和连接设置，以便建立 VPN 连接。access key 由官方 VpnHood 客户端服务处理，不会被写入本应用安装包。</p><p>连接前，请在应用中阅读 Isla 的隐私政策和服务条款。</p>';
+    try {
+      const r = await fetch(`legal/consent-${lang}.md`);
+      if (r.ok) {
+        const parsed = consentMarkdownToHtml(await r.text());
+        if (parsed.title) title = parsed.title;
+        if (parsed.html) html = parsed.html;
+      }
+    } catch (_) { /* 保持内嵌文案 */ }
+    const titleEl = $('#consent-title');
+    if (titleEl) titleEl.textContent = title;
+    if (consentBody) consentBody.innerHTML = html;
+  }
+  function checkConsent(info) {
+    const required = Boolean(info?.descriptor?.isLicenseAgreementRequired) && info?.userSettings?.isLicenseAccepted !== true;
+    if (required) loadConsent();
+    consentPending = required;
+    if (consentSheet) consentSheet.hidden = !required;
+  }
+  $('#consent-accept')?.addEventListener('click', async () => {
+    if (!live) { consentPending = false; if (consentSheet) consentSheet.hidden = true; return; }
+    const ok = await putSettings(s => { s.isLicenseAccepted = true; });
+    if (ok) { consentPending = false; if (consentSheet) consentSheet.hidden = true; }
+  });
+  consentSheet?.querySelectorAll('[data-consent-doc]').forEach(btn => {
+    btn.addEventListener('click', () => openDoc(btn.dataset.consentDoc));
+  });
+
   /* ---------- 语言 ---------- */
   const langSheet = $('#lang-sheet');
   const langValue = $('#open-lang');
@@ -660,6 +731,7 @@ if (location.search.includes('dbg')) {
     renderPopover();
     updateLocLabel();
     renderConfig();
+    if (consentPending) loadConsent();
     if (persist && live && state.settings) {
       const code = lang === '英语' ? 'en' : 'zh-CN';
       if (state.settings.cultureCode !== code)

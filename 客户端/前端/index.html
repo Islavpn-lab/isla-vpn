@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A0B10" media="(min-width:701px)">
 <meta name="theme-color" content="#F6F7FB" media="(max-width:700px)">
 <title>Isla vpn</title>
-<link rel="stylesheet" href="styles.css?v=113">
+<link rel="stylesheet" href="styles.css?v=114">
 </head>
 <body class="intro">
 
@@ -43,10 +43,10 @@
         <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h10M18 17h2"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg>
         <span>设置</span>
       </button>
-      <div class="nav-foot">Isla vpn · 0.1.1</div>
+      <div class="nav-foot">Isla vpn · 0.1.3</div>
     </nav>
 
-    <div class="side-foot">Isla vpn · 0.1.1</div>
+    <div class="side-foot">Isla vpn · 0.1.3</div>
   </aside>
 
   <main>
@@ -170,7 +170,7 @@
         <button class="lrow" data-doc="terms"><span>服务条款</span><i>›</i></button>
       </div>
 
-      <p class="about-foot">由 Isla 提供支持 · 0.1.1</p>
+      <p class="about-foot">由 Isla 提供支持 · 0.1.3</p>
     </section>
 
     <!-- 支持 -->
@@ -265,6 +265,20 @@
     </div>
 </div>
 
-<script type="module" src="app.js?v=113"></script>
+<div class="sheet" id="consent-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="consent-title">
+  <div class="sheet-card consent-card">
+    <h3 id="consent-title">隐私提示</h3>
+    <div class="consent-body" id="consent-body"></div>
+    <div class="consent-links">
+      <button type="button" data-consent-doc="privacy">隐私政策</button>
+      <button type="button" data-consent-doc="terms">服务条款</button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" id="consent-accept">同意并继续</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js?v=114"></script>
 </body>
 </html>

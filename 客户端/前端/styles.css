@@ -789,3 +789,17 @@ body.shell .window > .app{border-radius:0}
 
 /* 没有对应官方设置/不支持的控件 */
 .seg button:disabled,.switch:disabled{opacity:.35;cursor:default}
+
+/* 首次启动隐私同意 */
+.consent-card{width:min(520px,86vw)}
+.consent-body{flex:1;min-height:0;overflow-y:auto;margin-bottom:14px;font-size:14px;line-height:1.85;color:#C6C8D2;scrollbar-width:none}
+.consent-body::-webkit-scrollbar{display:none}
+.consent-body p{margin:0 0 10px}
+.consent-links{display:flex;gap:18px;margin-bottom:14px}
+.consent-links button{font-size:13px;color:var(--bright);padding:2px 0}
+.consent-card .sheet-actions{justify-content:stretch;padding-top:0}
+#consent-accept{flex:1;padding:12px;border-radius:10px;background:#46518F;color:#fff;font-size:14.5px;font-weight:600}
+@media (max-width: 700px){
+  .consent-body{color:#3A3F4D}
+  .consent-links button{color:#4A5AD0}
+}

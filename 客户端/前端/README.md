@@ -73,6 +73,7 @@ v1 的中性底 + v2 的紫，取两张色卡 accent 的中点当唯一高亮。
 - “协议”显示 `channelProtocol`；“本次流量”用 `sessionStatus.sessionTraffic`；速度用 `sessionStatus.speed`。
 - 首页“模式”走官方分流：全局=关闭分流，规则=排除本机所在国，直连=仅包含列表为空。
 - 套餐/设备用量来自 `sessionInfo.accessInfo`，连接后才有。
-- 未接：首次启动的隐私同意页（`descriptor.isLicenseAgreementRequired` 目前为 true）。
+- 首次启动：`descriptor.isLicenseAgreementRequired` 为 true 且 `isLicenseAccepted` 不为 true 时，显示 `legal/consent-zh|en.md` 的隐私同意；同意后写 `userSettings.isLicenseAccepted`。
+- “即将上线”：前端固定预告日本、印度；如果 Server Farm 里已有该国家的真实位置，就不再追加预告。
 
 本地预览：`?demo=connected`、`?view=settings|account|about|support`。
