@@ -29,6 +29,19 @@ jobs:
         with:
           global-json-file: 客户端/win壳/global.json
 
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 客户端/官方UI/package-lock.json
+
+      - name: Build official Isla SPA UI
+        working-directory: 客户端/官方UI
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
       - name: Read release version
         id: version
         run: |
@@ -67,14 +80,17 @@ jobs:
           REPOSITORY_URL: https://github.com/${{ github.repository }}
         run: ./build.ps1 -Stage all -RepoUrl "$env:REPOSITORY_URL"
 
-      - name: Verify desktop-only page bundle and legal PDFs
+      - name: Verify packaged Isla SPA bundle and legal PDFs
         run: |
           $bundle = Join-Path $env:RUNNER_TEMP 'isla-web-windows'
           Expand-Archive -Path assets\web-root-windows.zip -DestinationPath $bundle -Force
-          if ((Get-Content -Raw (Join-Path $bundle 'styles.css')) -match '手机端（<700px）') {
-            throw 'The Windows package must not contain the mobile layout.'
+          if (-not (Test-Path (Join-Path $bundle 'index.html'))) {
+            throw 'Missing index.html in web-root-windows.zip'
           }
-          foreach ($name in 'privacy-zh.pdf', 'terms-zh.pdf', 'privacy-en.pdf', 'terms-en.pdf') {
+          if (-not (Test-Path (Join-Path $bundle 'bundle'))) {
+            throw 'Missing compiled JS/CSS bundle directory in web-root-windows.zip'
+          }
+          foreach ($name in 'Isla-vpn-Privacy-Policy-ZH.pdf', 'Isla-vpn-Terms-of-Service-ZH.pdf', 'Isla-vpn-Privacy-Policy-EN.pdf', 'Isla-vpn-Terms-of-Service-EN.pdf') {
             $path = Join-Path $bundle "legal\$name"
             if (-not (Test-Path $path)) { throw "Missing legal PDF: $name" }
             $magic = ([IO.File]::ReadAllBytes($path)[0..4]) -join ''

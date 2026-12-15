@@ -1,11 +1,13 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param()
 
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $winRoot = Split-Path $PSScriptRoot -Parent
-$frontend = Join-Path (Split-Path $winRoot -Parent) "前端"
+$clientRoot = Split-Path $winRoot -Parent
+$spaRoot = Join-Path $clientRoot "官方UI"
+$spaDist = Join-Path $spaRoot "dist"
 $assetsOut = Join-Path $winRoot "assets"
 $themeManifest = Join-Path $winRoot "assets-source/themes/isla/manifest.json"
 $work = Join-Path ([IO.Path]::GetTempPath()) ("isla-assets-" + [Guid]::NewGuid())
@@ -23,38 +25,51 @@ function Write-StandardZip([string]$source, [string]$destination) {
     finally { $archive.Dispose() }
 }
 
-function Stage-WebRoot([string]$destination) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $destination 'legal') | Out-Null
-    Get-ChildItem $frontend -File | Where-Object { $_.Extension -in ".html", ".css", ".js" } |
-        Copy-Item -Destination $destination -Force
-    Copy-Item (Join-Path $frontend 'legal/*') (Join-Path $destination 'legal') -Recurse -Force
-}
-
-function Remove-MobileStyles([string]$stylesheet) {
-    $css = Get-Content -Raw $stylesheet
-    $mobileStart = $css.IndexOf('/* ---------- 手机端（<700px） ---------- */')
-    if ($mobileStart -lt 0) { throw "Cannot find the mobile style boundary in $stylesheet." }
-    Set-Content -Path $stylesheet -Value ($css.Substring(0, $mobileStart).TrimEnd() + "`n") -NoNewline -Encoding utf8
+function Ensure-SpaDist {
+    if (Test-Path (Join-Path $spaDist "index.html")) {
+        return
+    }
+    Push-Location $spaRoot
+    try {
+        if (-not (Test-Path (Join-Path $spaRoot "node_modules"))) {
+            npm ci --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) { throw "npm ci failed with exit code $LASTEXITCODE" }
+        }
+        npm run build
+        if ($LASTEXITCODE -ne 0) { throw "npm run build failed with exit code $LASTEXITCODE" }
+    }
+    finally {
+        Pop-Location
+    }
+    if (-not (Test-Path (Join-Path $spaDist "index.html"))) {
+        throw "SPA build did not produce index.html in $spaDist"
+    }
 }
 
 try {
+    Ensure-SpaDist
+
     $uiStage = Join-Path $work "ui"
-    $windowsWebStage = Join-Path $work "web-windows"
-    $androidWebStage = Join-Path $work "web-android"
-    New-Item -ItemType Directory -Force -Path (Join-Path $uiStage 'assets'), (Join-Path $uiStage 'themes/isla'), (Join-Path $uiStage 'content'), $assetsOut | Out-Null
-    Copy-Item (Join-Path $frontend 'assets/*') (Join-Path $uiStage 'assets') -Recurse -Force
+    $webStage = Join-Path $work "web-root"
+    New-Item -ItemType Directory -Force -Path (Join-Path $uiStage 'assets'), (Join-Path $uiStage 'themes/isla'), (Join-Path $uiStage 'content'), $webStage, $assetsOut | Out-Null
+
+    # Copy Isla icon and theme/consent metadata into ui.zip
+    $iconSrc = Join-Path $spaRoot "public/isla-icon.png"
+    if (Test-Path $iconSrc) {
+        Copy-Item $iconSrc (Join-Path $uiStage 'assets/icon.png') -Force
+    }
     Copy-Item $themeManifest (Join-Path $uiStage 'themes/isla/manifest.json') -Force
     Copy-Item (Join-Path $winRoot 'assets-source/content/*') (Join-Path $uiStage 'content') -Recurse -Force
-    Stage-WebRoot $windowsWebStage
-    Stage-WebRoot $androidWebStage
-    # Windows has a fixed desktop minimum size. Do not ship the white mobile layout in its package.
-    Remove-MobileStyles (Join-Path $windowsWebStage 'styles.css')
+
+    # Copy compiled official SPA dist into web-root
+    Copy-Item (Join-Path $spaDist '*') $webStage -Recurse -Force
+
     Write-StandardZip $uiStage (Join-Path $assetsOut "ui.zip")
-    Write-StandardZip $windowsWebStage (Join-Path $assetsOut "web-root-windows.zip")
-    Write-StandardZip $androidWebStage (Join-Path $assetsOut "web-root-android.zip")
+    Write-StandardZip $webStage (Join-Path $assetsOut "web-root-windows.zip")
+    Write-StandardZip $webStage (Join-Path $assetsOut "web-root-android.zip")
 }
 finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "已更新 assets\ui.zip、assets\web-root-windows.zip 与 assets\web-root-android.zip。"
+Write-Host "已从 官方UI/dist 更新 assets\ui.zip、assets\web-root-windows.zip 与 assets\web-root-android.zip。"

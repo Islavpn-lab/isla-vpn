@@ -9,9 +9,9 @@
     <!-- This identifier and data directory are a compatibility contract after the first public APK. -->
     <ApplicationId>com.isla.vpn.android.web</ApplicationId>
     <ApplicationTitle>Isla vpn</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.12</ApplicationDisplayVersion>
-    <ApplicationVersion>112</ApplicationVersion>
-    <Version>0.1.12</Version>
+    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>200</ApplicationVersion>
+    <Version>0.2.0</Version>
     <AssemblyName>Isla.Android</AssemblyName>
     <RootNamespace>Isla.Android</RootNamespace>
     <Product>Isla vpn</Product>

@@ -33,7 +33,7 @@ internal sealed class IslaDesktopUi : IDesktopUi
         _form = form;
 
         using var cancellation = cancellationToken.Register(() => PostToForm(form, form.Close));
-        using var view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(10, 11, 16) };
+        using var view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(16, 16, 16) };
         using var webView = new IslaWebView(view, Path.Combine(uiParams.UiDataPath, "WebView2"), form);
         using var webHost = new WebViewHost(webView, new IslaDesktopWebViewPageHost(uiParams.ApiUrlProvider));
         form.Controls.Add(view);

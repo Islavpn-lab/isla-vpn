@@ -4,14 +4,19 @@
 !.github/
 !.github/**
 !客户端/
-!客户端/前端/
-!客户端/前端/**
+!客户端/官方UI/
+!客户端/官方UI/**
 !客户端/win壳/
 !客户端/win壳/**
 !客户端/安卓壳/
 !客户端/安卓壳/**
 
-# Never publish build outputs or local WebView/.NET state.
+# Never publish build outputs, dependencies, or local WebView/.NET state.
+客户端/官方UI/node_modules/
+客户端/官方UI/dist/
+客户端/官方UI/test-results/
+客户端/官方UI/.local-build-number
+客户端/官方UI/.env.development.local
 客户端/win壳/**/bin/
 客户端/win壳/**/obj/
 客户端/win壳/dist/
@@ -19,6 +24,3 @@
 客户端/安卓壳/**/obj/
 客户端/安卓壳/dist/
 **/.DS_Store
-
-# Front-end screenshots are local design-review material, not product source.
-客户端/前端/预览/

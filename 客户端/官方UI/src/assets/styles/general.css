@@ -1,0 +1,431 @@
+/* Isla brand typography: Montserrat (400 / 600 / 700) with native CJK fallback. */
+@font-face {
+    font-family: 'Montserrat';
+    src: url('/fonts/montserrat-400.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('/fonts/montserrat-600.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('/fonts/montserrat-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* Isla Colour System v3 */
+    --isla-ink: #101010;
+    --isla-surface: #1F1F1F;
+    --isla-raised: #2A2A2A;
+    --isla-divider: #383838;
+    --isla-white: #FFFFFF;
+    --isla-text-2: #AFB2C2;
+    --isla-accent: #8A93C9;
+    --isla-accent-bright: #7D96F8;
+    --isla-btn-fill: #46518F;
+    --isla-btn-hover: #39437A;
+
+    /* Isla Type Scale (Montserrat) */
+    --isla-type-32: 32px;
+    --isla-type-24: 24px;
+    --isla-type-20: 20px;
+    --isla-type-16: 16px;
+    --isla-type-14: 14px;
+    --isla-type-12: 12px;
+
+    --isla-font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --v-font-body: var(--isla-font-sans);
+    --v-font-heading: var(--isla-font-sans);
+}
+
+/*** -------------------- Default Style ------------------- ***/
+html {
+    overflow-y: auto;
+    background-color: var(--isla-ink);
+    color: var(--isla-white);
+}
+html,
+body,
+.v-application:not(.v-locale--is-rtl){
+    font-family: var(--isla-font-sans) !important;
+    font-feature-settings: "tnum";
+}
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, .title{
+    font-family: var(--isla-font-sans) !important;
+    font-weight: 700;
+}
+.v-application:not(.v-locale--is-rtl){font-size: var(--isla-type-16) !important;}
+
+/* Isla surface refinement across all official subpages */
+.v-theme--isla .config-card {
+    background-color: var(--isla-surface) !important;
+    border: 1px solid var(--isla-divider) !important;
+    box-shadow: none !important;
+}
+.v-theme--isla .v-card-subtitle,
+.v-theme--isla .text-disabled {
+    color: var(--isla-text-2) !important;
+    opacity: 1 !important;
+}
+.v-theme--isla .primary-bg-grad {
+    background: var(--isla-ink) !important;
+}
+.v-theme--isla .card-on-grad-bg {
+    background-color: var(--isla-surface) !important;
+    border: 1px solid var(--isla-divider) !important;
+}
+
+/*** -------------------- TV focus ring -------------------- ***/
+/* On a television focus IS the cursor: a control the remote has landed on but cannot be seen to
+   have landed on does not exist. Vuetify's own cue is an 8% overlay, which reads from a hand's
+   length and not from three metres. One rule for every focusable control under the TV root
+   (App.vue puts tv-device on v-app), so nothing opts in per component and nothing gets missed.
+   :focus-visible rather than :focus so a mouse on a desktop build is left alone. The outline is
+   !important because several Vuetify components reset it; the glow matches the connect button's. */
+.v-application.tv-device :focus-visible{
+    outline: 2px solid rgba(255, 255, 255, 0.9) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 18px 0 rgba(253, 251, 155, 0.64);
+}
+/* A switch or checkbox focuses its <input>, which Vuetify lays over the control at opacity 0 — so
+   the ring above lands on something invisible. Vuetify flags the control itself when that input has
+   focus-visible; draw the ring on the visible thumb area instead. */
+.v-application.tv-device .v-selection-control--focus-visible .v-selection-control__wrapper{
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: 2px;
+    border-radius: 50%;
+    box-shadow: 0 0 18px 0 rgba(253, 251, 155, 0.64);
+}
+/* A row that stands for its control wears the ring itself, Leanback's model, and the control's
+   own ring is put away: a switch's title row (data-tv-row), and every radio, since every radio in
+   the app is a title over a description. The D-pad engine (helpers/SpatialNavigation.ts) steps by
+   the row's rectangle for the same reason. focus-within rather than focus-visible: the focused
+   thing is the control inside, and a remote never focuses by pointer, so every focus here is a
+   keyboard one. Written out twice rather than with :is(), for the oldest WebViews. */
+.v-application.tv-device [data-tv-row]:focus-within,
+.v-application.tv-device .v-radio:focus-within{
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: 2px;
+    border-radius: 8px;
+    box-shadow: 0 0 18px 0 rgba(253, 251, 155, 0.64);
+}
+.v-application.tv-device [data-tv-row] :focus-visible,
+.v-application.tv-device [data-tv-row] .v-selection-control__wrapper,
+.v-application.tv-device .v-radio :focus-visible,
+.v-application.tv-device .v-radio .v-selection-control__wrapper{
+    outline: none !important;
+    box-shadow: none !important;
+}
+/* A card item clips its content box, and a ring drawn just outside a row or a button inside it
+   was cut to its top and bottom lines. Nothing on a TV page relies on that clipping. */
+.v-application.tv-device .v-card-item__content{
+    overflow: visible;
+}
+/* A list item fills its list edge to edge, and a ring drawn outside it is cut to two lines by the
+   panel around it; drawn just inside, it is whole, and the row itself is what lights up. */
+.v-application.tv-device .v-list-item:focus-visible{
+    outline-offset: -3px;
+}
+/* Room for the ring when a step scrolls its target into view. */
+.v-application.tv-device [data-tv-row],
+.v-application.tv-device .v-radio,
+.v-application.tv-device [tabindex],
+.v-application.tv-device button,
+.v-application.tv-device a{
+    scroll-margin: 24px;
+}
+/* Elsewhere the radio sits on its title line (radio-icon-top, below); a row read from the sofa
+   wants it centred on the whole label. */
+.v-application.tv-device .radio-icon-top{
+    align-items: center;
+}
+.v-application.tv-device .radio-icon-top > .v-selection-control__wrapper{
+    transform: none;
+}
+
+/*** -------------------- TV page inset and measure -------------------- ***/
+/* App.vue puts tv-page on every page's root element. Two things every page needs on a television
+   and none needs anywhere else:
+   - The overscan inset. A good number of panels still crop the edges, so content keeps the 5%
+     margin Android's TV guidance asks for (48px x 27px at 1080p). Flat, not fluid: overscan is a
+     property of the panel, not the window, and every TV this runs on is at least 960 CSS wide — a
+     vw-based inset would shrink below 5% exactly on the smaller panel that needs it most. On the
+     root's padding so a page's own background still reaches the edges.
+   - A reading measure. Every inner page is a phone column, and a phone column stretched across a
+     1280px panel puts a one-line subtitle in a card thirteen hundred pixels wide. Capped and centred
+     per child rather than on the root, again so backgrounds stay full-bleed. The home page's row is
+     exempt: it lays out its own two columns under a wider cap (pages/index.vue). */
+.v-application.tv-device .tv-page{
+    padding: 27px 48px;
+}
+.v-application.tv-device .tv-page > :not(.landscape-home){
+    max-width: 880px;
+    margin-inline: auto;
+}
+/* A block button is min-width: 100%, and min-width beats max-width, so it alone would span the panel
+   while everything beside it sits on the measure. width keeps it filling up to the cap. */
+.v-application.tv-device .tv-page > .v-btn--block{
+    min-width: 0;
+    width: 100%;
+}
+
+/*noinspection CssUnresolvedCustomProperty*/
+.opacity-0 {transition: opacity 1.4s ease;}
+.opacity-30 {transition: opacity 1.4s ease;}
+.opacity-50 {transition: opacity 1.4s ease;}
+.opacity-60 {transition: opacity 1.4s ease;}
+.opacity-80 {transition: opacity 1.4s ease;}
+
+/*noinspection CssUnusedSymbol*/
+.opacity-100 {transition: opacity 1.4s ease;}
+.text-transform-none{text-transform: none;}
+.rounded-md{border-radius: 4px;}
+
+.v-card + .v-card,
+.v-list + .v-list{
+    margin-top: 16px;
+}
+.v-alert + .v-alert{
+    margin-top: 10px;
+}
+/* Inline actions inside an alert — the reconnect and turn-on links. Colour is the one property a
+   link does not inherit: the browser paints every <a href> in its own default, which lands as blue
+   on the warning alert's orange and is barely readable. Each alert type already carries a text
+   colour picked to read on its own background (on-warning and friends), so the action takes that;
+   the underline and the bold weight are what mark it tappable, not a colour of its own. */
+.v-alert a{
+    color: inherit;
+}
+.config-card>.v-card-title + .v-card-text{
+    padding-top: 12px;
+}
+/* Press feedback for the config rows that navigate. Vuetify tags a card it made clickable with
+   .v-card--link, so rows that only hold a switch are left alone. Deliberately un-animated: the row
+   is gone a breath after the tap, and anything with a duration gets cut off part-way through and
+   reads as a glitch — see the ripple note in theme/defaults.ts. brightness keeps it theme-agnostic,
+   so the CLIENT and CONNECT palettes both lift by the same amount without naming a colour. */
+.config-card.v-card--link:active{
+    filter: brightness(1.35);
+}
+
+/*noinspection CssUnusedSymbol*/
+.flasher{
+    --duration: 1s;
+    animation: pulseOpacity var(--duration) infinite;
+}
+@keyframes pulseOpacity
+{
+    0%{opacity:0.90;}
+    50%{opacity:0.4;}
+    100%{opacity:0.90;}
+}
+.animation-translate-y{
+    animation: translate-y 3s ease-in-out infinite;
+}
+@keyframes translate-y {
+    0% {transform: translateY(0px);}
+    50% {transform: translateY(-19px);}
+    100% {transform: translateY(0px);}
+}
+.card-on-grad-bg{
+    /*noinspection CssUnresolvedCustomProperty*/
+    background-color: rgba(var(--v-theme-card-on-grad-bg), 0.3);
+}
+.primary-bg-grad{
+    /*noinspection CssUnresolvedCustomProperty*/
+    background: linear-gradient(to top, rgb(var(--v-theme-colored-bg-dark)) 60%, rgb(var(--v-theme-colored-bg-light)));
+}
+/* Every radio in this app labels its option with a title over a description, and Vuetify centers the
+   button against that whole block, which leaves it hanging between the two lines. Applied to every
+   v-radio through the VRadio defaults, so a new radio is aligned without asking. */
+.radio-icon-top{
+    align-items: start;
+    /* the row is the ripple's target (see the v-ripple on each v-radio), and .v-ripple__container
+       inherits this radius */
+    border-radius: 8px;
+}
+.radio-icon-top.v-selection-control--disabled .v-selection-control__input > .v-icon{
+    opacity: 0.5;
+}
+
+/* Aligning to the top is only half of it: the button sits in a --v-selection-control-size box that
+   centers the icon in it, so it still lands below the title. Lifting the box by half the difference
+   between the title's line box and the box itself puts the icon on the title line, at any density
+   and any locale font size. transform, not margin, so nothing about the row's height moves. */
+.radio-icon-top>.v-selection-control__wrapper{
+    transform: translateY(calc((1.5em - var(--v-selection-control-size)) / 2));
+}
+/*** -------------------- Home Circle Section -------------------- ***/
+#connectionCircleIndicator{
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0.3;
+    border: 1px solid white;
+    border-radius: 50%;
+    transition: all .8s ease;
+}
+/* In a landscape viewport the home page puts the circle in its own column (pages/index.vue), where
+   HEIGHT is what is scarce: the same 1920x1080 panel reports 720 CSS at tvdpi and 540 at xhdpi, an
+   iPad landscape is 768-1024, a phone on its side is 390. So it is sized against that rather than
+   fixed. The floor sits below the portrait 150 so a short landscape viewport can give the space to
+   the button and the rows instead; the ceiling is what the roomier panels can afford. Portrait
+   keeps the 150px above. */
+@media (min-width: 700px) and (orientation: landscape) {
+    #connectionCircleIndicator{
+        width: clamp(120px, 30vh, 210px);
+        height: clamp(120px, 30vh, 210px);
+    }
+}
+/*noinspection CssUnusedSymbol*/
+#connectionCircleIndicator:not(.disconnect,.none){
+    /*noinspection CssUnresolvedCustomProperty*/
+    border-color: rgb(var(--v-theme-connection-circle-border));
+    opacity: 1;
+}
+
+/*noinspection CssUnusedSymbol*/
+#connectionCircleIndicator.connected.animation-true{
+    animation: shine-border .2s ease forwards;
+    animation-delay: .6s;
+}
+#connectionCircleIndicator.connected.animation-false{
+    border-color: white;
+}
+
+#rotateCircle{
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: rotate 3s linear infinite;
+    animation-play-state: paused;
+    transition: all .3s ease;
+}
+
+/*noinspection CssUnusedSymbol*/
+#connectionCircleIndicator:not(.disconnect,.none,.connected, .waiting) #rotateCircle{
+    animation-play-state: running;
+}
+#rotateCircle:before,
+#rotateCircle:after{
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background-color: white;
+    transition: all .5s ease-in;
+}
+#rotateCircle:before {
+    bottom: 24px;
+    left: 6px;
+}
+#rotateCircle:after {
+    top: 24px;
+    right: 6px;
+}
+
+/*noinspection CssUnusedSymbol*/
+#connectionCircleIndicator:not(.disconnect,.none) #rotateCircle:before,
+#connectionCircleIndicator:not(.disconnect,.none) #rotateCircle:after{
+    /*noinspection CssUnresolvedCustomProperty*/
+    background-color: rgb(var(--v-theme-connection-circle-border));
+}
+#connectionCircleIndicator.connected #rotateCircle:before{
+    bottom: 68px;
+    left: 68px;
+}
+#connectionCircleIndicator.connected #rotateCircle:after{
+    top: 66px;
+    right: 66px;
+}
+#connectionCircleIndicator.connected.animation-true #rotateCircle:before{
+    animation: resize-and-shine .8s ease forwards;
+    animation-delay: .4s;
+}
+#connectionCircleIndicator.connected.animation-true #rotateCircle:after{
+    animation: resize-and-hide .8s ease forwards;
+    animation-delay: .4s;
+}
+#connectionCircleIndicator.connected.animation-false #rotateCircle:before{
+    animation: resize-and-shine 0s forwards;
+    animation-delay: 0s;
+}
+#connectionCircleIndicator.connected.animation-false #rotateCircle:after{
+    animation: resize-and-hide 0s forwards;
+    animation-delay: 0s;
+}
+
+@keyframes rotate {
+    0% {transform: rotate(0deg);}
+    100% {transform: rotate(360deg);}
+}
+
+/*noinspection CssUnresolvedCustomProperty*/
+@keyframes resize-and-hide {
+    from{
+        left: unset;
+        right: unset;
+        top: unset;
+        bottom: unset;
+        background-color: rgba(var(--v-theme-connection-circle-shine), 1);
+    }
+    to{
+        left: unset;
+        right: unset;
+        top: unset;
+        bottom: unset;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(var(--v-theme-connection-circle-shine), 0);
+    }
+}
+@keyframes resize-and-shine {
+    from{
+        left: unset;
+        right: unset;
+        top: unset;
+        bottom: unset;
+        background: none;
+    }
+    /*noinspection CssUnresolvedCustomProperty*/
+    to {
+        left: unset;
+        right: unset;
+        top: unset;
+        bottom: unset;
+        background: none;
+        width: 105%;
+        height: 105%;
+        filter: blur(2px);
+        box-shadow: 0 0 30px 11px rgba(var(--v-theme-connection-circle-shine), 1);
+        border: 1px solid rgba(var(--v-theme-connection-circle-shine), 1);
+    }
+}
+@keyframes shine-border {
+    to {
+        border-color: white;
+    }
+}
+
+/*** -------------------- the blue theme -------------------- ***/
+.v-theme--blue .v-chip--disabled{
+    opacity: 0.5;
+}

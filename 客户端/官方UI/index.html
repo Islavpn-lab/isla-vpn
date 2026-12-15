@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isla">
+    <link rel="icon" type="image/png" href="/isla-icon.png?v=isla">
+    <link rel="preload" href="/fonts/montserrat-700.woff2" as="font" type="font/woff2" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isla vpn</title>
+    <style>
+      /* Paint the app's dark background before any bundle loads, so a refresh never flashes
+         white. Matches the VpnHoodClient theme background (purple-500 in src/theme/colors.ts);
+         the Connect theme is close enough that the difference is imperceptible for one frame. */
+      @font-face {
+        font-family: "Montserrat";
+        src: url("/fonts/montserrat-700.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+      }
+
+      html, body { background-color: #101010; color-scheme: dark; margin: 0; padding: 0; }
+
+      /* First-frame Isla launch splash — renders immediately before JS/Vue boots */
+      #isla-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background-color: #101010;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        user-select: none;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #isla-splash.is-leaving {
+        opacity: 0;
+        transform: scale(1.015);
+        pointer-events: none;
+      }
+      .isla-splash__wordmark {
+        display: inline-flex;
+        align-items: baseline;
+        font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 64px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        opacity: 0;
+        animation: islaWordmarkIn 0.35s ease-out forwards;
+      }
+      .isla-splash__group {
+        display: inline-flex;
+        align-items: baseline;
+      }
+      .isla-splash__group + .isla-splash__group {
+        margin-left: 0.24em;
+      }
+      .isla-splash__ch {
+        display: inline-block;
+        will-change: transform, opacity;
+        animation: islaCharWave 1.3s ease-in-out calc(0.18s + var(--i) * 0.08s) infinite;
+      }
+      .isla-splash__brand .isla-splash__ch { color: #FFFFFF; }
+      .isla-splash__suffix .isla-splash__ch { color: #8A93C9; }
+      @keyframes islaWordmarkIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes islaCharWave {
+        0%, 60%, 100% { transform: translate3d(0, 0, 0); opacity: 1; }
+        30% { transform: translate3d(0, -8px, 0); opacity: 0.72; }
+      }
+
+      /* Vuetify's cascade-layer priority is fixed by whichever stylesheet declares a layer
+         first, and the built bundle links split per-component CSS (VBtn, VCard, ...) ahead of
+         the chunk carrying Vuetify's own order statement — inverting the layers so the
+         vuetify-core reset overrides component sizing (e.g. small buttons inherit the app
+         font size). Pinning the order here, before any stylesheet link, keeps the layers in
+         Vuetify's intended order. Mirrors vuetify/lib/styles/main.css verbatim — the
+         Vuetify-3 grid compat in override.css relies on vuetify-utilities outranking
+         vuetify-components, so keep the full list in sync when upgrading Vuetify. */
+      @layer vuetify-core { @layer reset, base; }
+      @layer vuetify-components;
+      @layer vuetify-overrides;
+      @layer vuetify-utilities { @layer theme-base; @layer typography; @layer helpers; @layer theme-background; @layer theme-foreground; }
+      @layer vuetify-final { @layer transitions, trumps; }
+    </style>
+  </head>
+  <body>
+    <div id="isla-splash" class="notranslate" translate="no" aria-hidden="true">
+      <div class="isla-splash__wordmark">
+        <span class="isla-splash__group isla-splash__brand"><span class="isla-splash__ch" style="--i:0">I</span><span class="isla-splash__ch" style="--i:1">s</span><span class="isla-splash__ch" style="--i:2">l</span><span class="isla-splash__ch" style="--i:3">a</span></span><span class="isla-splash__group isla-splash__suffix"><span class="isla-splash__ch" style="--i:4">v</span><span class="isla-splash__ch" style="--i:5">p</span><span class="isla-splash__ch" style="--i:6">n</span></span>
+      </div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

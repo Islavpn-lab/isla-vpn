@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "colors": {
+    "windowBackground": "#150e3d",
+    "navigationBar": "#150e3d",
+    "progressBar": "#e7b481"
+  }
+}

@@ -1,0 +1,150 @@
+/*** ---------------- Vuetify 3 typography compat ----------------
+ Vuetify 4 swapped the MD2 type scale for MD3, which runs tighter and tracks wider than
+ the scale this UI was drawn against: caption line-height dropped 1.667 -> 1.333, list
+ titles went from .009375em to .03125em, card titles lost their 500 weight, and .v-btn
+ no longer uppercases or tracks its label. These rules put the old metrics back.
+ Remove the block if the UI is ever deliberately re-tuned for MD3.                    ***/
+
+/* was .text-caption */
+.text-body-small{
+    line-height: 1.667;
+}
+/* was .text-subtitle-2, whose size and tracking outranked .v-list-item-title below */
+.text-label-large{
+    font-size: 0.875rem !important;
+    line-height: 1.6;
+    letter-spacing: 0.0071428571em !important;
+}
+/* was .v-btn's own uppercase + tracking, which every button label inherited */
+.v-btn{
+    letter-spacing: 0.0892857143em;
+}
+
+/*** ---------------- Vuetify 3 reset compat ----------------
+ Vuetify 3's ress-based reset zeroed every element's margin and padding; Vuetify 4 keeps
+ only html/body, so UA defaults came back (h1-h6 margin-block 1.33em, p 1em, ul padding):
+ the home title row grew from 48px to 62px from the h4's margins alone, and every bare
+ heading/paragraph in the app inflates its container the same way. Restored in the
+ vuetify-core.reset layer — the bottom of the cascade, exactly where v3 had it, so any
+ other author rule still wins.                                                        ***/
+@layer vuetify-core.reset {
+    * {
+        padding: 0;
+        margin: 0;
+    }
+}
+
+/*** ---------------- Vuetify 3 grid compat ----------------
+ Vuetify 4 moved gutters from column padding + negative row margins to a gap on the row,
+ which keeps column-to-column spacing but removes the 12px edge insets this UI's layouts
+ were drawn against (home badge anchor, expansion-panel title rows, ...). These rules put
+ the v3 box model back. They must stay inside the vuetify-components layer: unlayered they
+ would also outrank the spacing utilities (mx-0, mt-0, ...), which live in the higher
+ vuetify-utilities layer — in this layer the compat beats the grid defaults by source
+ order while utilities still win, exactly the v3 cascade.                              ***/
+@layer vuetify-components {
+    .v-row {
+        --v-col-gap-x: 0px;
+        --v-col-gap-y: 0px;
+        margin: -12px;
+    }
+    .v-row + .v-row {
+        margin-top: -12px;
+    }
+    .v-row > .v-col,
+    .v-row > [class*="v-col-"] {
+        padding: 12px;
+    }
+    .v-row--no-gutters {
+        margin: 0;
+    }
+    .v-row + .v-row--no-gutters {
+        margin-top: 0;
+    }
+    .v-row--no-gutters > .v-col,
+    .v-row--no-gutters > [class*="v-col-"] {
+        padding: 0;
+    }
+}
+/* the home config buttons (Server / Split countries / Protocol) took their caps from .v-btn */
+.config-btn-title{
+    text-transform: uppercase;
+}
+
+.v-card-title{
+    font-family: var(--isla-font-sans) !important;
+    font-size: var(--isla-type-16);
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+/*noinspection CssUnusedSymbol*/
+.v-navigation-drawer__scrim,
+.v-overlay__scrim {
+    background-color: black;
+    opacity: 0.6;
+    transition: opacity 0.4s cubic-bezier(0.65, 0.05, 0.36, 1);
+}
+
+/*For handle UI in old browser*/
+/* Horizontal margin stays AUTO: the overlay content is absolutely positioned with left:0 and
+   right:0, so a dialog or bottom sheet capped by max-width (to the app frame) would resolve to the
+   LEFT edge of a wide window and sit outside the frame. Auto margins are what centre it there;
+   `margin: 0` alone left it stranded on the left on any screen wider than the cap. */
+/*noinspection CssUnusedSymbol*/
+.v-dialog > .v-overlay__content {
+    margin: 0 auto;
+}
+
+/*noinspection CssUnusedSymbol*/
+.v-main {
+    flex-basis: 0;
+}
+/* font-weight/line-height/letter-spacing: what Vuetify 3's own .v-list-item-title set.
+   Kept after the compat block above so a list title still wins over .text-label-large,
+   exactly as it did in Vuetify 3. */
+.v-list-item-title{
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.009375em;
+}
+.v-messages__message{
+    line-height: 16px;
+}
+.v-expansion-panel-title{
+    padding: 0 !important;
+    min-height: 30px !important;
+    margin-bottom: 10px;
+}
+.v-expansion-panel-text__wrapper{
+    padding: 0 !important;
+}
+.v-switch__track{
+    min-width: 28px !important;
+}
+.v-btn--disabled {
+    opacity: 0.50;
+}
+.v-skeleton-loader__bone::after {
+    /*noinspection CssUnresolvedCustomProperty*/
+    background: linear-gradient(90deg, rgba(var(--v-theme-skeleton-loader), 0), rgba(var(--v-theme-skeleton-loader), 0.3), rgba(var(--v-theme-skeleton-loader), 0));
+}
+/* Vuetify repaints a disabled flat button as 26% on-surface over the surface color, which on the
+   dark themes is a ghost. Keep the button's own theme colors and dim the whole button instead. */
+.v-btn--disabled.btn-style-2{
+    opacity: 0.50;
+    background: rgb(var(--v-theme-btn-style-2));
+    color: rgb(var(--v-theme-on-btn-style-2));
+}
+.v-btn--disabled.btn-style-2 .v-btn__overlay{
+    opacity: 0;
+}
+/* The WebView2/Edge engine draws its own reveal and clear buttons INSIDE the input, which land next to
+   the ones the app draws — two eyes on every password field on Windows. The app's are the ones
+   that carry the theme and the aria-label, so the engine's are the pair that goes. */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}
