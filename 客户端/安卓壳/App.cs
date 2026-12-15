@@ -13,7 +13,7 @@ namespace Isla.Android;
 /// this class supplies Isla identity and the packaged web resources only.
 /// </summary>
 [Application(
-    Label = "Isla",
+    Label = "Isla vpn",
     Icon = "@mipmap/isla_icon",
     Theme = "@style/Theme.Isla",
     // Keep VpnHood's shipped security policy: it permits only the app's loopback HTTP host
@@ -45,7 +45,7 @@ public sealed class App(IntPtr javaReference, JniHandleOwnership transfer)
     private static AppOptions CreateAppOptions(AppOptionsContext context) => new(context, IsDebugMode)
     {
         AppIdBase = "com.isla.vpn",
-        PackageTitle = "Isla",
+        PackageTitle = "Isla vpn",
         CompanyName = "Isla",
         UiTheme = "isla",
         IsAddAccessKeySupported = true,

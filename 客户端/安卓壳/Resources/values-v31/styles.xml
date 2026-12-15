@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Android 12+ startup: a compact vector mark on the same white as the mobile WebView.
+       Do not use the launcher icon here: Android otherwise enlarges its square artwork. -->
+  <style name="Theme.Isla.Starting" parent="android:style/Theme.SplashScreen">
+    <item name="android:windowSplashScreenBackground">#F6F7FB</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/isla_splash_mark</item>
+    <item name="android:windowSplashScreenAnimationDuration">320</item>
+  </style>
+</resources>

@@ -396,6 +396,13 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relati
 #splash .splash-brand span{color:#8A93C9;margin-left:.3em}
 @keyframes brandWipe{to{clip-path:inset(0 0 0 0)}}
 
+/* The phone handoff deliberately uses a vector-like CSS mark, not the raster launcher artwork. */
+.splash-identity{display:flex;align-items:center;gap:15px}
+.splash-mark{display:none;place-items:center;width:52px;height:52px;border-radius:16px;
+  background:#4B5DAD;color:#fff;font:700 34px/1 Montserrat,"PingFang SC",sans-serif;
+  box-shadow:0 12px 28px -16px rgba(75,93,173,.65);transform:scale(.72);opacity:0}
+@keyframes splashMarkIn{to{transform:scale(1);opacity:1}}
+
 .window > .app{transition:clip-path .85s cubic-bezier(.2,.85,.25,1)}
 body.intro .window > .app{clip-path:inset(100% 0 0 0)}
 body.splash-done #splash{opacity:0;pointer-events:none}
@@ -758,7 +765,9 @@ body.shell .window > .app{border-radius:0}
 
   /* 启动页跟白底一致，避免黑屏闪一下 */
   #splash{background:#F6F7FB}
-  #splash .splash-brand{color:#12141A;font-size:44px}
+  #splash .splash-identity{gap:12px}
+  #splash .splash-mark{display:grid;animation:splashMarkIn .46s cubic-bezier(.2,.9,.25,1) .10s forwards}
+  #splash .splash-brand{color:#12141A;font-size:44px;animation-delay:.28s}
   #splash .splash-brand span{color:#6E85F5}
 
   #view-about .about-icon{box-shadow:0 10px 24px -14px rgba(16,17,26,.35),0 0 0 1px rgba(16,17,26,.04)}

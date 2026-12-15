@@ -14,16 +14,16 @@
     <!-- Build metadata read by the official desktop daemon to find its VPN host/updater. -->
     <VhAppIdBase>com.isla.vpn</VhAppIdBase>
     <VhAppName>Isla vpn</VhAppName>
-    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppPackageTitle>Isla vpn</VhAppPackageTitle>
     <VhAppIdChannel>web</VhAppIdChannel>
     <Product>Isla vpn</Product>
     <Company>Isla</Company>
     <Copyright>Copyright © Isla</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\\Isla.ico</ApplicationIcon>
-    <Version>0.1.8</Version>
-    <AssemblyVersion>0.1.8.0</AssemblyVersion>
-    <FileVersion>0.1.8.0</FileVersion>
+    <Version>0.1.10</Version>
+    <AssemblyVersion>0.1.10.0</AssemblyVersion>
+    <FileVersion>0.1.10.0</FileVersion>
     <VhAppVpnHostName>IslaVpnHost</VhAppVpnHostName>
     <VhAppCommandName>isla-cli</VhAppCommandName>
     <VhAppUpdaterName>vhupdate</VhAppUpdaterName>

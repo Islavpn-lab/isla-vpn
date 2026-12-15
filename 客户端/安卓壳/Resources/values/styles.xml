@@ -8,4 +8,9 @@
     <item name="android:statusBarColor">#0A0B10</item>
     <item name="android:windowLightStatusBar">false</item>
   </style>
+
+  <!-- Android 7–11 fallback. API 31+ replaces this definition with Theme.SplashScreen. -->
+  <style name="Theme.Isla.Starting" parent="Theme.Isla">
+    <item name="android:windowBackground">#F6F7FB</item>
+  </style>
 </resources>

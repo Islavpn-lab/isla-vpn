@@ -3,7 +3,7 @@
     <!-- Identity must live here: VpnHood reads it before each .csproj. -->
     <VhAppIdBase>com.isla.vpn</VhAppIdBase>
     <VhAppName>Isla vpn</VhAppName>
-    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppPackageTitle>Isla vpn</VhAppPackageTitle>
     <VhAppIdChannel>web</VhAppIdChannel>
     <VhAppVpnHostName>IslaVpnHost</VhAppVpnHostName>
     <!-- Must differ from Isla.exe on Windows' case-insensitive file system. -->

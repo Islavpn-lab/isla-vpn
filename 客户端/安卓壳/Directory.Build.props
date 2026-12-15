@@ -3,7 +3,7 @@
   <PropertyGroup>
     <VhAppIdBase>com.isla.vpn</VhAppIdBase>
     <VhAppName>Isla vpn</VhAppName>
-    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppPackageTitle>Isla vpn</VhAppPackageTitle>
     <VhAppIdChannel>web</VhAppIdChannel>
     <Company>Isla</Company>
     <Copyright>Copyright © Isla</Copyright>

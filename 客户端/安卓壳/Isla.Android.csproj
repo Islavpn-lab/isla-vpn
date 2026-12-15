@@ -8,10 +8,10 @@
 
     <!-- This identifier and data directory are a compatibility contract after the first public APK. -->
     <ApplicationId>com.isla.vpn.android.web</ApplicationId>
-    <ApplicationTitle>Isla</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.8</ApplicationDisplayVersion>
-    <ApplicationVersion>108</ApplicationVersion>
-    <Version>0.1.8</Version>
+    <ApplicationTitle>Isla vpn</ApplicationTitle>
+    <ApplicationDisplayVersion>0.1.10</ApplicationDisplayVersion>
+    <ApplicationVersion>110</ApplicationVersion>
+    <Version>0.1.10</Version>
     <AssemblyName>Isla.Android</AssemblyName>
     <RootNamespace>Isla.Android</RootNamespace>
     <Product>Isla vpn</Product>
@@ -20,7 +20,7 @@
 
     <VhAppIdBase>com.isla.vpn</VhAppIdBase>
     <VhAppName>Isla vpn</VhAppName>
-    <VhAppPackageTitle>Isla</VhAppPackageTitle>
+    <VhAppPackageTitle>Isla vpn</VhAppPackageTitle>
     <VhAppIdChannel>web</VhAppIdChannel>
     <VhPackageVersion>9.1.893</VhPackageVersion>
     <!-- Kept equal to the Windows shell because 9.1.893 is not published for this asset package. -->
@@ -34,7 +34,6 @@
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-    <PublishTrimmed>true</PublishTrimmed>
   </PropertyGroup>
 
   <ItemGroup>
@@ -49,7 +48,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AndroidResource Include="../前端/assets/icon.png" Link="mipmap/isla_icon.png" />
+    <!-- Android selects the matching density instead of upscaling one bitmap on high-DPI launchers. -->
+    <AndroidResource Include="Resources/mipmap-mdpi/isla_icon.png" />
+    <AndroidResource Include="Resources/mipmap-hdpi/isla_icon.png" />
+    <AndroidResource Include="Resources/mipmap-xhdpi/isla_icon.png" />
+    <AndroidResource Include="Resources/mipmap-xxhdpi/isla_icon.png" />
+    <AndroidResource Include="Resources/mipmap-xxxhdpi/isla_icon.png" />
     <!-- The host reads the same paths as the Windows shell, from APK assets. -->
     <AndroidAsset Include="../win壳/assets/ui.zip" Link="assets/ui.zip" />
     <AndroidAsset Include="../win壳/assets/web-root-android.zip" Link="assets/web-root-android.zip" />

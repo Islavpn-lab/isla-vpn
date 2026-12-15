@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VectorDrawable stays sharp on every Android density and in Android 12's system splash. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path
+      android:fillColor="#4B5DAD"
+      android:pathData="M38,18L70,18C81,18 90,27 90,38L90,70C90,81 81,90 70,90L38,90C27,90 18,81 18,70L18,38C18,27 27,18 38,18Z" />
+  <path
+      android:fillColor="#FFFFFFFF"
+      android:pathData="M47,34L61,34L61,74L47,74Z" />
+</vector>
