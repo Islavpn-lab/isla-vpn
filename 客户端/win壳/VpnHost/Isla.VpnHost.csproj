@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>IslaVpnHost</AssemblyName>
     <RootNamespace>Isla.VpnHost</RootNamespace>
-    <Version>0.1.7</Version>
+    <Version>0.1.8</Version>
     <!-- The VPN host is started only by the official desktop daemon, never as a user command. -->
     <VhAppCommandName />
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>

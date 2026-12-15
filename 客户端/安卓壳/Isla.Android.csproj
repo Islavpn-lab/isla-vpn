@@ -9,9 +9,9 @@
     <!-- This identifier and data directory are a compatibility contract after the first public APK. -->
     <ApplicationId>com.isla.vpn.android.web</ApplicationId>
     <ApplicationTitle>Isla</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.7</ApplicationDisplayVersion>
-    <ApplicationVersion>107</ApplicationVersion>
-    <Version>0.1.7</Version>
+    <ApplicationDisplayVersion>0.1.8</ApplicationDisplayVersion>
+    <ApplicationVersion>108</ApplicationVersion>
+    <Version>0.1.8</Version>
     <AssemblyName>Isla.Android</AssemblyName>
     <RootNamespace>Isla.Android</RootNamespace>
     <Product>Isla vpn</Product>
@@ -50,7 +50,6 @@
 
   <ItemGroup>
     <AndroidResource Include="../前端/assets/icon.png" Link="mipmap/isla_icon.png" />
-    <AndroidResource Include="Resources/xml/network_security_config.xml" />
     <!-- The host reads the same paths as the Windows shell, from APK assets. -->
     <AndroidAsset Include="../win壳/assets/ui.zip" Link="assets/ui.zip" />
     <AndroidAsset Include="../win壳/assets/web-root-android.zip" Link="assets/web-root-android.zip" />

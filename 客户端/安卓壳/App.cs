@@ -16,7 +16,9 @@ namespace Isla.Android;
     Label = "Isla",
     Icon = "@mipmap/isla_icon",
     Theme = "@style/Theme.Isla",
-    NetworkSecurityConfig = "@xml/network_security_config",
+    // Keep VpnHood's shipped security policy: it permits only the app's loopback HTTP host
+    // and carries the compatibility trust anchors required by the official Android web host.
+    NetworkSecurityConfig = AndroidAppConstants.NetworkSecurityConfig,
     AllowBackup = false,
     SupportsRtl = true)]
 public sealed class App(IntPtr javaReference, JniHandleOwnership transfer)
