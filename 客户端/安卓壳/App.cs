@@ -37,8 +37,10 @@ public sealed class App(IntPtr javaReference, JniHandleOwnership transfer)
         AppName = "Isla vpn",
         AppVersion = typeof(App).Assembly.GetName().Version
                      ?? throw new InvalidOperationException("Android application version is unavailable."),
-        // Do not rename after distribution: it contains profiles and the service's persisted state.
-        StorageFolderName = "Isla",
+        // Earlier unreleased test APKs wrote malformed extracted assets under "Isla". No customer
+        // data exists yet, so start the first real release in a clean folder rather than inheriting
+        // the broken Web Host cache left by an in-place upgrade.
+        StorageFolderName = "IslaClient",
         AppOptionsFactory = CreateAppOptions
     };
 
