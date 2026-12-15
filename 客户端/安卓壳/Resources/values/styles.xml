@@ -3,14 +3,15 @@
   <style name="Theme.Isla" parent="android:style/Theme.Material.NoActionBar">
     <item name="android:windowActionModeOverlay">true</item>
     <item name="android:fontFamily">sans</item>
-    <item name="android:colorAccent">#7C72FF</item>
-    <item name="android:navigationBarColor">#0A0B10</item>
-    <item name="android:statusBarColor">#0A0B10</item>
+    <item name="android:colorAccent">#7D96F8</item>
+    <item name="android:navigationBarColor">#101010</item>
+    <item name="android:statusBarColor">#101010</item>
+    <item name="android:windowBackground">#101010</item>
     <item name="android:windowLightStatusBar">false</item>
   </style>
 
-  <!-- Android 7–11 fallback. API 31+ replaces this definition with Theme.SplashScreen. -->
+  <!-- Android 7–11 startup: solid #101010 Ink matching the WebView splash seamlessly. -->
   <style name="Theme.Isla.Starting" parent="Theme.Isla">
-    <item name="android:windowBackground">#F6F7FB</item>
+    <item name="android:windowBackground">#101010</item>
   </style>
 </resources>

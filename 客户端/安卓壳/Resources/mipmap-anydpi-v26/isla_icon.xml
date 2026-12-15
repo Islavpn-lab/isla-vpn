@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8+ adaptive launcher icon: crisp full-bleed #46518F brand background + high-DPI centered artwork. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/isla_icon_bg" />
+  <foreground android:drawable="@mipmap/isla_icon_fg" />
+</adaptive-icon>

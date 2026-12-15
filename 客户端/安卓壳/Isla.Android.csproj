@@ -9,9 +9,9 @@
     <!-- This identifier and data directory are a compatibility contract after the first public APK. -->
     <ApplicationId>com.isla.vpn.android.web</ApplicationId>
     <ApplicationTitle>Isla vpn</ApplicationTitle>
-    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
-    <ApplicationVersion>200</ApplicationVersion>
-    <Version>0.2.0</Version>
+    <ApplicationDisplayVersion>0.2.1</ApplicationDisplayVersion>
+    <ApplicationVersion>201</ApplicationVersion>
+    <Version>0.2.1</Version>
     <AssemblyName>Isla.Android</AssemblyName>
     <RootNamespace>Isla.Android</RootNamespace>
     <Product>Isla vpn</Product>
@@ -50,15 +50,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Android selects the matching density instead of upscaling one bitmap on high-DPI launchers. -->
+    <!-- Android 8+ adaptive launcher icon (sharp at every DPI/mask) + legacy 5-density PNG fallbacks. -->
+    <AndroidResource Include="Resources/values/colors.xml" />
+    <AndroidResource Include="Resources/mipmap-anydpi-v26/isla_icon.xml" />
     <AndroidResource Include="Resources/mipmap-mdpi/isla_icon.png" />
     <AndroidResource Include="Resources/mipmap-hdpi/isla_icon.png" />
     <AndroidResource Include="Resources/mipmap-xhdpi/isla_icon.png" />
     <AndroidResource Include="Resources/mipmap-xxhdpi/isla_icon.png" />
     <AndroidResource Include="Resources/mipmap-xxxhdpi/isla_icon.png" />
-    <!-- The host reads the same paths as the Windows shell, from APK assets. -->
-    <AndroidAsset Include="../win壳/assets/ui.zip" Link="assets/ui.zip" />
-    <AndroidAsset Include="../win壳/assets/web-root-android.zip" Link="assets/web-root-android.zip" />
+    <AndroidResource Include="Resources/mipmap-mdpi/isla_icon_fg.png" />
+    <AndroidResource Include="Resources/mipmap-hdpi/isla_icon_fg.png" />
+    <AndroidResource Include="Resources/mipmap-xhdpi/isla_icon_fg.png" />
+    <AndroidResource Include="Resources/mipmap-xxhdpi/isla_icon_fg.png" />
+    <AndroidResource Include="Resources/mipmap-xxxhdpi/isla_icon_fg.png" />
+    <!-- Match VpnHood's official SpaAssets.targets: .NET Android strips $(MonoAndroidAssetsPrefix)
+         as the APK asset root so AssetManager.Open("assets/...") finds assets/assets/... inside the APK. -->
+    <AndroidAsset Include="../win壳/assets/ui.zip" Link="$(MonoAndroidAssetsPrefix)/assets/ui.zip" />
+    <AndroidAsset Include="../win壳/assets/web-root-android.zip" Link="$(MonoAndroidAssetsPrefix)/assets/web-root-android.zip" />
   </ItemGroup>
 
   <Import Project="IslaAndroidAssets.targets" />

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VectorDrawable stays sharp on every Android density and in Android 12's system splash. -->
+<!-- Android 12+ splash icon: subtle crisp periwinkle ring on transparent canvas (background is #101010).
+     Keeps the first system frame clean and non-blurry before the WebView's static "Isla vpn" wordmark takes over. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
   <path
-      android:fillColor="#4B5DAD"
-      android:pathData="M38,18L70,18C81,18 90,27 90,38L90,70C90,81 81,90 70,90L38,90C27,90 18,81 18,70L18,38C18,27 27,18 38,18Z" />
-  <!-- Three connected points, not a stretched text glyph: crisp during the system handoff. -->
-  <path android:fillColor="#FFFFFFFF" android:pathData="M39,40m-7,0a7,7 0,1 0,14,0a7,7 0,1 0,-14,0" />
-  <path android:fillColor="#FFFFFFFF" android:pathData="M54,32m-7,0a7,7 0,1 0,14,0a7,7 0,1 0,-14,0" />
-  <path android:fillColor="#FFFFFFFF" android:pathData="M69,50m-7,0a7,7 0,1 0,14,0a7,7 0,1 0,-14,0" />
-  <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3"
-      android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M43,39L50,35L64,47" />
+      android:fillColor="#00000000"
+      android:strokeColor="#8A93C9"
+      android:strokeWidth="2.4"
+      android:pathData="M54,30 A24,24 0 1,1 53.99,30 Z" />
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M52,43 H56 V65 H52 Z" />
 </vector>

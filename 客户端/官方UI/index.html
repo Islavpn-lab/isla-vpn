@@ -73,6 +73,17 @@
         0%, 60%, 100% { transform: translate3d(0, 0, 0); opacity: 1; }
         30% { transform: translate3d(0, -8px, 0); opacity: 0.72; }
       }
+      @media (max-width: 679px) {
+        .isla-splash__wordmark {
+          font-size: 46px;
+          opacity: 1;
+          animation: none;
+        }
+        .isla-splash__ch {
+          animation: none;
+          will-change: auto;
+        }
+      }
 
       /* Vuetify's cascade-layer priority is fixed by whichever stylesheet declares a layer
          first, and the built bundle links split per-component CSS (VBtn, VCard, ...) ahead of

@@ -19,6 +19,7 @@ const vhApp = VpnHoodApp.instance;
 const locale = i18n.global.t;
 
 const badgeDialogModel = ref(new ComponentRouteController(ComponentName.BadgeDialog));
+const navigationDrawerModel = ref(new ComponentRouteController(ComponentName.NavigationDrawer));
 const isShowUserReview = computed((): boolean => vhApp.data.state.userReviewRecommended !== 0);
 
 const isBusy = computed((): boolean => {
@@ -124,9 +125,19 @@ function openStatistics(): void {
     class="isla-home"
     :class="[vhApp.data.descriptor.uiTheme, vhApp.data.userSettings.cultureCode]"
   >
-    <!-- Top centered brand wordmark (matches Figure 2 + Figure 3) -->
+    <!-- Top header: desktop centered wordmark; mobile adds left drawer button -->
     <header class="isla-home__header">
-      <IslaWordmark :size="36" />
+      <button
+        type="button"
+        class="isla-home__menu-btn"
+        aria-label="Menu"
+        @click="navigationDrawerModel.show()"
+      >
+        <v-icon icon="mdi-menu" size="24" />
+      </button>
+      <IslaWordmark :size="36" class="isla-home__wordmark-desktop" />
+      <IslaWordmark :size="32" class="isla-home__wordmark-mobile" />
+      <span class="isla-home__header-spacer" aria-hidden="true" />
     </header>
 
     <!-- Center minimal power button (matches Figure 2 + Figure 4 type scale) -->
@@ -247,6 +258,55 @@ function openStatistics(): void {
   justify-content: center;
   align-items: center;
   padding-top: 4px;
+  position: relative;
+}
+
+.isla-home__menu-btn,
+.isla-home__header-spacer,
+.isla-home__wordmark-mobile {
+  display: none;
+}
+
+@media (max-width: 679px) {
+  .isla-home {
+    padding: 20px 18px 22px !important;
+  }
+
+  .isla-home__header {
+    justify-content: space-between;
+  }
+
+  .isla-home__menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--isla-white);
+    cursor: pointer;
+  }
+
+  .isla-home__header-spacer {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+  }
+
+  .isla-home__wordmark-desktop {
+    display: none;
+  }
+
+  .isla-home__wordmark-mobile {
+    display: inline-flex;
+  }
+
+  .isla-home__cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 }
 
 .isla-home__hero {

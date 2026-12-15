@@ -60,6 +60,36 @@ const cards = computed(() => [
   },
 ]);
 
+// Mobile 3-page onboarding pager state
+const activeStep = ref(0);
+let touchStartX = 0;
+
+function nextStep(): void {
+  if (activeStep.value < cards.value.length - 1) {
+    activeStep.value++;
+  }
+}
+
+function prevStep(): void {
+  if (activeStep.value > 0) {
+    activeStep.value--;
+  }
+}
+
+function onTouchStart(e: TouchEvent): void {
+  touchStartX = e.touches[0]?.clientX ?? 0;
+}
+
+function onTouchEnd(e: TouchEvent): void {
+  const endX = e.changedTouches[0]?.clientX ?? 0;
+  const delta = endX - touchStartX;
+  if (Math.abs(delta) < 40) return;
+  if (delta < 0) nextStep();
+  else prevStep();
+}
+
+const nextLabel = computed(() => (isChinese.value ? '下一步' : 'Next'));
+
 async function onAccept(): Promise<void> {
   emit('accept');
   if (router.currentRoute.value.path === '/privacy-policy') {
@@ -70,15 +100,14 @@ async function onAccept(): Promise<void> {
 
 <template>
   <div class="isla-consent">
-    <div class="isla-consent__inner">
-      <!-- Brand wordmark & intro -->
+    <!-- Desktop 3-card layout (>= 680px) -->
+    <div class="isla-consent__desktop">
       <header class="isla-consent__header">
         <IslaWordmark :size="36" />
         <h1 class="isla-consent__title">{{ locale('CONSENT_HERO_TITLE') }}</h1>
         <p class="isla-consent__subtitle">{{ locale('CONSENT_HERO_SUBTITLE') }}</p>
       </header>
 
-      <!-- Three illustrated feature & privacy cards -->
       <section class="isla-consent__grid">
         <article v-for="card in cards" :key="card.key" class="isla-consent-card">
           <div class="isla-consent-card__media">
@@ -91,7 +120,6 @@ async function onAccept(): Promise<void> {
         </article>
       </section>
 
-      <!-- Legal PDF links & primary accept button -->
       <footer class="isla-consent__footer">
         <p class="isla-consent__legal">
           {{ locale('CONSENT_LEGAL_PREFIX') }}
@@ -106,6 +134,75 @@ async function onAccept(): Promise<void> {
         </p>
 
         <button type="button" class="isla-consent__accept" @click="onAccept()">
+          {{ locale('CONSENT_ACCEPT_BTN') }}
+        </button>
+      </footer>
+    </div>
+
+    <!-- Mobile 3-page step layout (< 680px) -->
+    <div
+      class="isla-consent__mobile"
+      @touchstart.passive="onTouchStart"
+      @touchend.passive="onTouchEnd"
+    >
+      <header class="isla-mobile-consent__top">
+        <IslaWordmark :size="28" />
+        <span class="isla-mobile-consent__step">{{ activeStep + 1 }} / {{ cards.length }}</span>
+      </header>
+
+      <main class="isla-mobile-consent__stage">
+        <div class="isla-mobile-consent__media">
+          <img
+            :src="cards[activeStep].image"
+            :alt="cards[activeStep].title"
+            class="isla-mobile-consent__img"
+          />
+        </div>
+        <h1 class="isla-mobile-consent__title">{{ cards[activeStep].title }}</h1>
+        <p class="isla-mobile-consent__desc">{{ cards[activeStep].desc }}</p>
+      </main>
+
+      <footer class="isla-mobile-consent__bottom">
+        <!-- Page dots -->
+        <div class="isla-mobile-consent__dots" role="tablist">
+          <button
+            v-for="(card, idx) in cards"
+            :key="card.key"
+            type="button"
+            class="isla-mobile-consent__dot"
+            :class="{ 'is-active': idx === activeStep }"
+            :aria-label="`Step ${idx + 1}`"
+            @click="activeStep = idx"
+          />
+        </div>
+
+        <!-- Legal PDF links shown on the final (3rd) page -->
+        <p v-if="activeStep === cards.length - 1" class="isla-consent__legal">
+          {{ locale('CONSENT_LEGAL_PREFIX') }}
+          <button type="button" class="isla-consent__link" @click="openLegalPdf('privacy')">
+            {{ locale('PRIVACY_POLICY') }}
+          </button>
+          {{ locale('CONSENT_LEGAL_AND') }}
+          <button type="button" class="isla-consent__link" @click="openLegalPdf('terms')">
+            {{ locale('TERMS_OF_SERVICE') }}
+          </button>
+          {{ locale('CONSENT_LEGAL_SUFFIX') }}
+        </p>
+
+        <button
+          v-if="activeStep < cards.length - 1"
+          type="button"
+          class="isla-consent__accept is-full"
+          @click="nextStep()"
+        >
+          {{ nextLabel }}
+        </button>
+        <button
+          v-else
+          type="button"
+          class="isla-consent__accept is-full"
+          @click="onAccept()"
+        >
           {{ locale('CONSENT_ACCEPT_BTN') }}
         </button>
       </footer>
@@ -132,13 +229,17 @@ async function onAccept(): Promise<void> {
   box-sizing: border-box;
 }
 
-.isla-consent__inner {
+.isla-consent__desktop {
   width: 100%;
   max-width: 880px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 28px;
+}
+
+.isla-consent__mobile {
+  display: none;
 }
 
 .isla-consent__header {
@@ -269,6 +370,11 @@ async function onAccept(): Promise<void> {
   transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
+.isla-consent__accept.is-full {
+  width: 100%;
+  min-width: 0;
+}
+
 .isla-consent__accept:hover {
   background-color: var(--isla-btn-hover);
 }
@@ -277,9 +383,113 @@ async function onAccept(): Promise<void> {
   transform: scale(0.98);
 }
 
-@media (max-width: 720px) {
-  .isla-consent__grid {
-    grid-template-columns: 1fr;
+/* Mobile 3-page presentation (< 680px) */
+@media (max-width: 679px) {
+  .isla-consent {
+    padding: 24px 22px 28px;
+    align-items: stretch;
+  }
+
+  .isla-consent__desktop {
+    display: none;
+  }
+
+  .isla-consent__mobile {
+    width: 100%;
+    min-height: calc(100vh - 52px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .isla-mobile-consent__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .isla-mobile-consent__step {
+    font-size: var(--isla-type-12);
+    color: var(--isla-text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .isla-mobile-consent__stage {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px 0;
+    gap: 16px;
+  }
+
+  .isla-mobile-consent__media {
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 4 / 3;
+    background-color: var(--isla-surface);
+    border: 1px solid var(--isla-divider);
+    border-radius: 16px;
+    padding: 22px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .isla-mobile-consent__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .isla-mobile-consent__title {
+    margin-top: 8px;
+    font-size: var(--isla-type-24);
+    font-weight: 600;
+    color: var(--isla-white);
+    line-height: 1.3;
+  }
+
+  .isla-mobile-consent__desc {
+    max-width: 310px;
+    font-size: var(--isla-type-14);
+    color: var(--isla-text-2);
+    line-height: 1.65;
+  }
+
+  .isla-mobile-consent__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 6px;
+  }
+
+  .isla-mobile-consent__dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .isla-mobile-consent__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background-color: var(--isla-divider);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .isla-mobile-consent__dot.is-active {
+    width: 24px;
+    background-color: var(--isla-accent-bright);
   }
 }
 </style>

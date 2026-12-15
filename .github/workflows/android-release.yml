@@ -35,6 +35,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 客户端/官方UI/package-lock.json
+
+      - name: Build official Isla SPA UI
+        working-directory: 客户端/官方UI
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
       - name: Install Android workload
         run: dotnet workload install android --version 11.0.101.1
 
@@ -97,12 +110,13 @@ jobs:
           aapt=$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n 1)
           "$aapt" dump badging 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q "package: name='com.isla.vpn.android.web'"
           "$aapt" dump xmltree 客户端/安卓壳/dist/Isla-android-arm64.apk AndroidManifest.xml | grep -q 'AndroidVpnService'
-          unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/ui.zip'
-          unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/web-root-android.zip'
-          unzip -p 客户端/安卓壳/dist/Isla-android-arm64.apk assets/web-root-android.zip > /tmp/isla-web-root.zip
+          unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/assets/ui.zip'
+          unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/assets/web-root-android.zip'
+          unzip -p 客户端/安卓壳/dist/Isla-android-arm64.apk assets/assets/web-root-android.zip > /tmp/isla-web-root.zip
           unzip -t /tmp/isla-web-root.zip
-          unzip -p /tmp/isla-web-root.zip legal/privacy-zh.pdf | head -c 5 | grep -qx '%PDF-'
-          unzip -p /tmp/isla-web-root.zip legal/terms-zh.pdf | head -c 5 | grep -qx '%PDF-'
+          unzip -l /tmp/isla-web-root.zip | grep -q 'index.html'
+          unzip -p /tmp/isla-web-root.zip legal/Isla-vpn-Privacy-Policy-ZH.pdf | head -c 5 | grep -qx '%PDF-'
+          unzip -p /tmp/isla-web-root.zip legal/Isla-vpn-Terms-of-Service-ZH.pdf | head -c 5 | grep -qx '%PDF-'
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
