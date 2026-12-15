@@ -117,12 +117,29 @@ internal sealed class IslaDesktopUi : IDesktopUi
     private static Form CreateForm() => new()
     {
         Text = "Isla vpn",
-        ClientSize = new Size(880, 582),
-        MinimumSize = new Size(720, 520),
+        // A desktop window is intentionally fixed: it opens at 40% of the active display's
+        // usable area, fitted to the UI's 1180:780 design ratio. The title-bar maximize and
+        // minimize controls remain available.
+        ClientSize = GetInitialClientSize(),
+        FormBorderStyle = FormBorderStyle.FixedSingle,
+        MaximizeBox = true,
+        MinimizeBox = true,
+        SizeGripStyle = SizeGripStyle.Hide,
         StartPosition = FormStartPosition.CenterScreen,
         BackColor = Color.FromArgb(10, 11, 16),
         KeyPreview = true
     };
+
+    private static Size GetInitialClientSize()
+    {
+        const double aspectRatio = 1180d / 780d;
+        var workingArea = Screen.FromPoint(Cursor.Position).WorkingArea;
+        var widthLimit = Math.Max(1, (int)Math.Round(workingArea.Width * 0.40));
+        var heightLimit = Math.Max(1, (int)Math.Round(workingArea.Height * 0.40));
+        var width = Math.Min(widthLimit, (int)Math.Round(heightLimit * aspectRatio));
+        var height = (int)Math.Round(width / aspectRatio);
+        return new Size(width, height);
+    }
 
     private static void PostToForm(Form form, Action action)
     {

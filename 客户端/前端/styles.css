@@ -400,6 +400,11 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relati
 body.intro .window > .app{clip-path:inset(100% 0 0 0)}
 body.splash-done #splash{opacity:0;pointer-events:none}
 
+/* Windows uses the fixed desktop shell; give its entry the slower, deliberate cadence. */
+body.desktop-shell #splash{transition-duration:.70s}
+body.desktop-shell #splash .splash-brand{animation-duration:1.75s;animation-delay:.20s}
+body.desktop-shell .window > .app{transition-duration:1.20s}
+
 @media (prefers-reduced-motion: reduce){
   #splash .splash-brand{animation:none;clip-path:none}
   body.intro .window{clip-path:none}

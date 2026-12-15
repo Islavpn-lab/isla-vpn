@@ -73,6 +73,9 @@ window.addEventListener('resize', fitWindow);
 document.addEventListener('DOMContentLoaded', fitWindow);
 
 /* 启动：黑底字标划出 → 主页自下而上展开 → 拿走遮罩 */
+const isWindowsDesktop = /Windows NT/i.test(navigator.userAgent);
+if (isWindowsDesktop) document.body.classList.add('desktop-shell');
+
 function playIntro() {
   const splash = document.getElementById('splash');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,8 +83,8 @@ function playIntro() {
   setTimeout(() => {
     document.body.classList.remove('intro');      // 主页开始自下而上展开
     document.body.classList.add('splash-done');   // 黑底淡出
-    setTimeout(() => splash?.remove(), 600);
-  }, 1450);
+    setTimeout(() => splash?.remove(), isWindowsDesktop ? 850 : 600);
+  }, isWindowsDesktop ? 2200 : 1450);
 }
 playIntro();
 

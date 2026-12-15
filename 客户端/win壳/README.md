@@ -5,7 +5,7 @@ Windows 版采用 VpnHood `9.1.893` 的官方 desktop host、Windows service、�
 Windows 的窗口启动器是 `Isla.exe`，命令行启动器是 `isla-cli.exe`；两者必须保持不同名，不能只靠大小写区分。
 
 - `VpnHost/Program.cs` 只调用 `WindowsVpnHost.Run(args)`。
-- `assets/ui.zip` 提供图标、字体、主题与隐私提示；`assets/web-root.zip` 提供网页与法律 PDF。两者带官方 Web Host 所需的 `VHSTAMP` 头。
+- `assets/ui.zip` 提供图标、字体、主题与隐私提示；`assets/web-root-windows.zip` 只提供深色桌面网页与法律 PDF。Android 使用单独的白底手机包，不会被带进 Windows 安装器。
 - 资源更新：运行 `publish/Build-IslaAssets.ps1`。该脚本不读取 key、token 或私钥。
 - Windows 发布和 NSIS/更新流程：见 [publish/README.md](publish/README.md)。
 

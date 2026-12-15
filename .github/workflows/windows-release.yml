@@ -67,6 +67,22 @@ jobs:
           REPOSITORY_URL: https://github.com/${{ github.repository }}
         run: ./build.ps1 -Stage all -RepoUrl "$env:REPOSITORY_URL"
 
+      - name: Verify desktop-only page bundle and legal PDFs
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP 'isla-web-windows'
+          Expand-Archive -Path assets\web-root-windows.zip -DestinationPath $bundle -Force
+          if ((Get-Content -Raw (Join-Path $bundle 'styles.css')) -match '手机端（<700px）') {
+            throw 'The Windows package must not contain the mobile layout.'
+          }
+          foreach ($name in 'privacy-zh.pdf', 'terms-zh.pdf', 'privacy-en.pdf', 'terms-en.pdf') {
+            $path = Join-Path $bundle "legal\$name"
+            if (-not (Test-Path $path)) { throw "Missing legal PDF: $name" }
+            $magic = ([IO.File]::ReadAllBytes($path)[0..4]) -join ''
+            if ($magic -ne '3746807045') {
+              throw "Invalid legal PDF: $name"
+            }
+          }
+
       - name: Install and verify the VPN service
         run: |
           $installer = Start-Process -FilePath .\dist\Isla-win-x64.exe -ArgumentList '/S' -Wait -PassThru

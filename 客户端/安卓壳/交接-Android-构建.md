@@ -32,7 +32,7 @@
 - `MainActivity : AndroidWebViewMainActivity`；系统 WebView 最低版本设为 69。
 - 引用官方 NuGet：`VpnHood.AppHosting.WebView.Android`、`VpnHood.AppLogic.App.Android`、`VpnHood.Core.Client.VpnServices.Host.Android`、`VpnHood.AppLogic.Api.WebHost`，版本都是 `9.1.893`。
 - IP 资源包为 `VpnHood.Net.IpLocations.Assets.Ip2LocationLite 9.0.877`，与现有 Windows 壳一致；该资产包不存在 `9.1.893` 版本。
-- `ui.zip`、`web-root.zip` 通过 `../win壳/publish/Build-IslaAssets.ps1` 重建后作为 Android assets 打入 APK。
+- `ui.zip`、`web-root-android.zip` 通过 `../win壳/publish/Build-IslaAssets.ps1` 重建后作为 Android assets 打入 APK；Windows 使用独立的 `web-root-windows.zip`。
 - `ApplicationVersion=104`，显示版本 `0.1.4`；后续每版必须递增 versionCode。
 - 存储目录固定为 `Isla`，第一版分发后不能更名。
 
@@ -41,7 +41,7 @@
 我运行过 `客户端/win壳/publish/Build-IslaAssets.ps1`，因此这两个已有文件当前被修改、未提交：
 
 - `客户端/win壳/assets/ui.zip`
-- `客户端/win壳/assets/web-root.zip`
+- `客户端/win壳/assets/web-root-android.zip`
 
 它们是从当前前端和 `assets-source/content` 重新生成的；没有修改前端源码或 Windows C# 源码。下一位接手者应决定：保留并随 Android/Windows 资源发布提交，或按既有仓库策略重新生成后再提交。不要无意把它们还原成旧同意页资源。
 
@@ -86,7 +86,7 @@ ANDROID_SDK_ROOT=/Users/mac/Library/Android/sdk \
   -c Debug -f net11.0-android37.0
 ```
 
-5. 出 APK 后，用 `aapt`/`apkanalyzer` 核验 applicationId、versionCode、minSdk、VPN service、`ui.zip` 与 `web-root.zip`；之后才连接 Android 7+ 真机测试。
+5. 出 APK 后，用 `aapt`/`apkanalyzer` 核验 applicationId、versionCode、minSdk、VPN service、`ui.zip` 与 `web-root-android.zip`；之后才连接 Android 7+ 真机测试。
 
 ## 未做事项
 

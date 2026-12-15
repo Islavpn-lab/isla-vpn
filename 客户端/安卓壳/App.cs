@@ -51,7 +51,7 @@ public sealed class App(IntPtr javaReference, JniHandleOwnership transfer)
         PrivacyConsentAssetName = "privacy-consent-isla",
         IpLocationZipAsset = new Asset(context.PackagedAssetProvider, "iplocations/IpLocations.zip"),
         UiZipAssets = [new Asset(context.PackagedAssetProvider, "assets/ui.zip")],
-        WebRootZipAsset = new Asset(context.PackagedAssetProvider, "assets/web-root.zip"),
+        WebRootZipAsset = new Asset(context.PackagedAssetProvider, "assets/web-root-android.zip"),
         WebHostFactory = new VpnHoodAppWebHostFactory()
     };
 }

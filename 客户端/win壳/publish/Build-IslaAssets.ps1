@@ -23,21 +23,38 @@ function Write-StandardZip([string]$source, [string]$destination) {
     finally { $archive.Dispose() }
 }
 
+function Stage-WebRoot([string]$destination) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $destination 'legal') | Out-Null
+    Get-ChildItem $frontend -File | Where-Object { $_.Extension -in ".html", ".css", ".js" } |
+        Copy-Item -Destination $destination -Force
+    Copy-Item (Join-Path $frontend 'legal/*') (Join-Path $destination 'legal') -Recurse -Force
+}
+
+function Remove-MobileStyles([string]$stylesheet) {
+    $css = Get-Content -Raw $stylesheet
+    $mobileStart = $css.IndexOf('/* ---------- 手机端（<700px） ---------- */')
+    if ($mobileStart -lt 0) { throw "Cannot find the mobile style boundary in $stylesheet." }
+    Set-Content -Path $stylesheet -Value ($css.Substring(0, $mobileStart).TrimEnd() + "`n") -NoNewline -Encoding utf8
+}
+
 try {
     $uiStage = Join-Path $work "ui"
-    $webStage = Join-Path $work "web"
-    New-Item -ItemType Directory -Force -Path (Join-Path $uiStage 'assets'), (Join-Path $uiStage 'themes/isla'), (Join-Path $uiStage 'content'), (Join-Path $webStage 'legal'), $assetsOut | Out-Null
+    $windowsWebStage = Join-Path $work "web-windows"
+    $androidWebStage = Join-Path $work "web-android"
+    New-Item -ItemType Directory -Force -Path (Join-Path $uiStage 'assets'), (Join-Path $uiStage 'themes/isla'), (Join-Path $uiStage 'content'), $assetsOut | Out-Null
     Copy-Item (Join-Path $frontend 'assets/*') (Join-Path $uiStage 'assets') -Recurse -Force
     Copy-Item $themeManifest (Join-Path $uiStage 'themes/isla/manifest.json') -Force
     Copy-Item (Join-Path $winRoot 'assets-source/content/*') (Join-Path $uiStage 'content') -Recurse -Force
-    Get-ChildItem $frontend -File | Where-Object { $_.Extension -in ".html", ".css", ".js" } |
-        Copy-Item -Destination $webStage -Force
-    Copy-Item (Join-Path $frontend 'legal/*') (Join-Path $webStage 'legal') -Recurse -Force
+    Stage-WebRoot $windowsWebStage
+    Stage-WebRoot $androidWebStage
+    # Windows has a fixed desktop minimum size. Do not ship the white mobile layout in its package.
+    Remove-MobileStyles (Join-Path $windowsWebStage 'styles.css')
     Write-StandardZip $uiStage (Join-Path $assetsOut "ui.zip")
-    Write-StandardZip $webStage (Join-Path $assetsOut "web-root.zip")
+    Write-StandardZip $windowsWebStage (Join-Path $assetsOut "web-root-windows.zip")
+    Write-StandardZip $androidWebStage (Join-Path $assetsOut "web-root-android.zip")
 }
 finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "已更新 assets\ui.zip 与 assets\web-root.zip。"
+Write-Host "已更新 assets\ui.zip、assets\web-root-windows.zip 与 assets\web-root-android.zip。"

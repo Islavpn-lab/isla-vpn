@@ -79,7 +79,7 @@ jobs:
             "$aapt" dump badging "$apk"
             "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q 'AndroidVpnService'
             unzip -l "$apk" | grep -q 'assets/ui.zip'
-            unzip -l "$apk" | grep -q 'assets/web-root.zip'
+            unzip -l "$apk" | grep -q 'assets/web-root-android.zip'
           done
 
       - name: Upload Debug APK

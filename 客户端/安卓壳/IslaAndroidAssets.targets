@@ -2,7 +2,7 @@
   <PropertyGroup>
     <IslaWindowsRoot>$(MSBuildThisFileDirectory)../win壳/</IslaWindowsRoot>
     <IslaUiZip>$(IslaWindowsRoot)assets/ui.zip</IslaUiZip>
-    <IslaWebRootZip>$(IslaWindowsRoot)assets/web-root.zip</IslaWebRootZip>
+    <IslaWebRootZip>$(IslaWindowsRoot)assets/web-root-android.zip</IslaWebRootZip>
   </PropertyGroup>
 
   <Target Name="CheckIslaAndroidVersion" BeforeTargets="BeforeBuild">
@@ -13,9 +13,9 @@
            Text="Android Version ($(Version)) must match ../win壳/Isla.csproj ($(IslaWindowsVersion))." />
   </Target>
 
-  <!-- Build-IslaAssets.ps1 is the sole source of these validated standard ZIP archives. This target only verifies their presence. -->
+  <!-- Build-IslaAssets.ps1 emits separate validated archives for the desktop and Android page layouts. -->
   <Target Name="CheckIslaAndroidWebAssets" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(IslaUiZip)')" Text="Missing ../win壳/assets/ui.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
-    <Error Condition="!Exists('$(IslaWebRootZip)')" Text="Missing ../win壳/assets/web-root.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
+    <Error Condition="!Exists('$(IslaWebRootZip)')" Text="Missing ../win壳/assets/web-root-android.zip. Run ../win壳/publish/Build-IslaAssets.ps1 before building Android." />
   </Target>
 </Project>

@@ -98,7 +98,11 @@ jobs:
           "$aapt" dump badging 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q "package: name='com.isla.vpn.android.web'"
           "$aapt" dump xmltree 客户端/安卓壳/dist/Isla-android-arm64.apk AndroidManifest.xml | grep -q 'AndroidVpnService'
           unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/ui.zip'
-          unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/web-root.zip'
+          unzip -l 客户端/安卓壳/dist/Isla-android-arm64.apk | grep -q 'assets/web-root-android.zip'
+          unzip -p 客户端/安卓壳/dist/Isla-android-arm64.apk assets/web-root-android.zip > /tmp/isla-web-root.zip
+          unzip -t /tmp/isla-web-root.zip
+          unzip -p /tmp/isla-web-root.zip legal/privacy-zh.pdf | head -c 5 | grep -qx '%PDF-'
+          unzip -p /tmp/isla-web-root.zip legal/terms-zh.pdf | head -c 5 | grep -qx '%PDF-'
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
