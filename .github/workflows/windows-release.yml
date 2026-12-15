@@ -78,7 +78,7 @@ jobs:
             $path = Join-Path $bundle "legal\$name"
             if (-not (Test-Path $path)) { throw "Missing legal PDF: $name" }
             $magic = ([IO.File]::ReadAllBytes($path)[0..4]) -join ''
-            if ($magic -ne '3746807045') {
+            if ($magic -ne '3780687045') {
               throw "Invalid legal PDF: $name"
             }
           }
